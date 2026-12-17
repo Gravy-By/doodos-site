@@ -1,0 +1,1859 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Магазин Minecraft-сервера DooDos. Разбан аккаунта — 150 ₽."
+    />
+    <meta name="theme-color" content="#11160f" />
+    <link rel="icon" type="image/png" href="logo2.png" />
+    <title>DooDos — магазин сервера</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #11160f;
+        --bg-soft: #171d14;
+        --panel: #20271c;
+        --paper: #eff1e7;
+        --ink: #171b14;
+        --text: #f3f4e9;
+        --muted: #a7ad9c;
+        --line: rgb(240 245 225 / 13%);
+        --green: #b7ee65;
+        --green-dark: #91c83e;
+        --pixel: "Courier New", monospace;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        scroll-behavior: smooth;
+        scroll-padding-top: 32px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        background: var(--bg);
+      }
+
+      .cursor-glow {
+        position: fixed;
+        z-index: 20;
+        left: -200px;
+        top: -200px;
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgb(183 238 101 / 9%) 0, rgb(183 238 101 / 3%) 30%, transparent 68%);
+        filter: blur(10px);
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        transition: opacity 180ms ease;
+      }
+
+      .cursor-glow.is-visible,
+      .click-glow {
+        opacity: 1;
+      }
+
+      .click-glow {
+        position: fixed;
+        z-index: 19;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgb(183 238 101 / 26%) 0, rgb(183 238 101 / 8%) 32%, transparent 72%);
+        filter: blur(11px);
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+        animation: click-glow 700ms var(--ease-out) forwards;
+      }
+
+      @keyframes click-glow {
+        from {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(0.35);
+        }
+        to {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(1.15);
+        }
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .site-header {
+        position: fixed;
+        z-index: 2;
+        top: 0;
+        left: 0;
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px clamp(22px, 6vw, 88px) 18px clamp(10px, 2vw, 28px);
+        border-bottom: 1px solid rgb(255 255 255 / 8%);
+        background: rgb(17 22 15 / 67%);
+        backdrop-filter: blur(16px);
+      }
+
+      .brand {
+        display: inline-flex;
+        width: 60px;
+        height: 54px;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .brand img {
+        display: block;
+        width: 54px;
+        height: 54px;
+        object-fit: contain;
+      }
+
+      .header-nav {
+        display: flex;
+        align-items: center;
+        gap: clamp(12px, 2vw, 28px);
+        margin-left: auto;
+        padding: 0 18px;
+      }
+
+      .header-nav a {
+        color: #d3d8c9;
+        font-size: 13px;
+        font-weight: 650;
+        transition: color 180ms ease;
+      }
+
+      .header-nav a[aria-current="page"] {
+        color: var(--green);
+      }
+
+      .hero {
+        position: relative;
+        display: flex;
+        min-height: 100vh;
+        min-height: 100svh;
+        align-items: center;
+        overflow: hidden;
+        padding: 126px clamp(22px, 9vw, 132px) 118px;
+        isolation: isolate;
+        background:
+          radial-gradient(ellipse at 75% 47%, rgb(82 112 50 / 22%), transparent 32%),
+          radial-gradient(ellipse at 28% 100%, rgb(60 92 44 / 13%), transparent 43%),
+          linear-gradient(145deg, #1d281a 0%, #131a11 46%, #11160f 100%);
+      }
+
+      .hero::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background-image:
+          linear-gradient(rgb(222 241 192 / 3%) 1px, transparent 1px),
+          linear-gradient(90deg, rgb(222 241 192 / 3%) 1px, transparent 1px);
+        background-size: 58px 58px;
+        content: "";
+        mask-image: linear-gradient(180deg, #000 0%, transparent 90%);
+      }
+
+      .hero::after {
+        position: absolute;
+        z-index: -1;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgb(183 238 101 / 35%), transparent);
+        content: "";
+      }
+
+      .hero-inner {
+        position: relative;
+        z-index: 2;
+        width: min(100%, 1170px);
+        margin: 0 auto;
+        pointer-events: none;
+      }
+
+      .hero-copy {
+        position: relative;
+        z-index: 2;
+        width: min(100%, 590px);
+        pointer-events: auto;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 27px;
+        color: #c4cbb8;
+        font-family: var(--pixel);
+        font-size: 11px;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow-mark {
+        width: 8px;
+        height: 8px;
+        background: var(--green);
+        box-shadow: 0 0 17px rgb(183 238 101 / 68%);
+      }
+
+      h1 {
+        max-width: 720px;
+        margin: 0;
+        font-size: clamp(58px, 8.3vw, 104px);
+        font-weight: 900;
+        letter-spacing: -0.085em;
+        line-height: 0.91;
+      }
+
+      h1 span {
+        display: block;
+        color: var(--green);
+      }
+
+      .server-address-label {
+        margin: 30px 0 5px;
+        color: #9da795;
+        font-family: var(--pixel);
+        font-size: 10px;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+      }
+
+      .server-address {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        gap: 16px;
+        padding: 0;
+        border: 0;
+        color: var(--green);
+        background: transparent;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .server-address:focus-visible,
+      .orbit-cube:focus-visible {
+        outline: 2px solid var(--green);
+        outline-offset: 3px;
+      }
+
+      .server-address strong {
+        font-family: var(--pixel);
+        font-size: clamp(29px, 4.2vw, 42px);
+        font-weight: 800;
+        letter-spacing: -0.07em;
+        text-shadow: 0 0 26px rgb(183 238 101 / 17%);
+        transition: color 180ms ease;
+      }
+
+      .copy-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 10px;
+        border: 1px solid rgb(183 238 101 / 24%);
+        border-radius: 3px;
+        color: #bdc7b1;
+        font-family: var(--pixel);
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .copy-chip svg {
+        width: 14px;
+        height: 14px;
+        flex: 0 0 auto;
+        fill: currentColor;
+      }
+
+      .copy-feedback {
+        min-height: 18px;
+        margin: 0;
+        color: var(--green);
+        font-size: 11px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin-top: 32px;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 52px;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 0 21px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 800;
+        transition:
+          background 180ms ease,
+          border-color 180ms ease,
+          color 180ms ease,
+          transform 180ms var(--ease-out);
+      }
+
+      .button-primary {
+        color: #172010;
+        background: var(--green);
+        box-shadow: 0 9px 28px rgb(132 188 63 / 15%);
+      }
+
+      .button-secondary {
+        border-color: rgb(255 255 255 / 18%);
+        color: #e5e9db;
+        background: rgb(255 255 255 / 3%);
+      }
+
+      .button-arrow {
+        font-size: 17px;
+        line-height: 1;
+      }
+
+      .hero-visual {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      .hero-orbit {
+        position: absolute;
+        top: 50%;
+        left: 79%;
+        width: min(42vw, 520px);
+        aspect-ratio: 1;
+        border: 1px solid rgb(158 184 112 / 28%);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .orbit-lines {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        pointer-events: none;
+      }
+
+      .orbit-link {
+        stroke: rgb(183 238 101 / 42%);
+        stroke-width: 1.35;
+        vector-effect: non-scaling-stroke;
+      }
+
+      .hero-character {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        left: 79%;
+        display: block;
+        width: min(30vw, 340px);
+        height: auto;
+        filter: drop-shadow(0 28px 32px rgb(0 0 0 / 36%));
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+      }
+
+      .orbit-cube {
+        position: absolute;
+        z-index: 3;
+        top: 0;
+        left: 0;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        will-change: transform;
+        pointer-events: auto;
+      }
+
+      .orbit-cube::before {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 28px;
+        height: 28px;
+        border: 1px solid rgb(183 238 101 / 34%);
+        border-radius: 3px 6px 4px 2px;
+        background: rgb(94 118 72 / 34%);
+        box-shadow: 0 0 18px rgb(183 238 101 / 8%);
+        content: "";
+        animation: cube-morph 12s ease-in-out infinite alternate;
+      }
+
+      .orbit-cube--lime {
+        --cube-color: rgb(56 72 46 / 11%);
+        --cube-border: rgb(183 238 101 / 8%);
+      }
+
+      .orbit-cube--mint {
+        --cube-color: rgb(56 72 46 / 11%);
+        --cube-border: rgb(183 238 101 / 8%);
+      }
+
+      .orbit-cube--gold {
+        --cube-color: rgb(56 72 46 / 11%);
+        --cube-border: rgb(183 238 101 / 8%);
+      }
+
+      .orbit-cube--stone {
+        --cube-color: rgb(56 72 46 / 11%);
+        --cube-border: rgb(183 238 101 / 8%);
+      }
+
+      .orbit-cube--moss {
+        --cube-color: rgb(56 72 46 / 11%);
+        --cube-border: rgb(183 238 101 / 8%);
+      }
+
+      .orbit-cube[data-dragging] {
+        z-index: 5;
+        cursor: grabbing;
+      }
+
+      @keyframes cube-morph {
+        0% {
+          border-radius: 3px 6px 4px 2px;
+        }
+
+        50% {
+          border-radius: 6px 2px 3px 5px;
+        }
+
+        100% {
+          border-radius: 2px 4px 6px 3px;
+        }
+      }
+
+      #shop-title {
+        padding-bottom: 0.08em;
+        font-family: Georgia, "Times New Roman", serif;
+        letter-spacing: -0.02em;
+        line-height: 1.18;
+      }
+
+      #hero-title {
+        line-height: 1.13;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+
+      #hero-title .hero-title-line {
+        display: block;
+        margin: 0;
+        word-spacing: 0.03em;
+        white-space: nowrap;
+      }
+
+      #hero-title .hero-title-line:not(:last-child) {
+        color: var(--text);
+      }
+
+      #hero-title .hero-title-mid {
+        margin-top: 0.01em;
+      }
+
+      #hero-title .hero-title-line:last-child {
+        margin-top: -0.3em;
+      }
+
+      .orbit-instructions {
+        position: relative;
+        z-index: 3;
+        margin: 15px 0 0;
+        color: #899482;
+        font-family: var(--pixel);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .orbit-count {
+        color: var(--green);
+        font-weight: 700;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      .scroll-cue {
+        position: absolute;
+        z-index: 3;
+        bottom: 28px;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #8d9785;
+        font-family: var(--pixel);
+        font-size: 9px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        transform: translateX(-50%);
+      }
+
+      .scroll-cue span {
+        color: var(--green);
+        font-size: 16px;
+      }
+
+      .shop {
+        padding: 108px 22px 112px;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse at 10% 12%, rgb(183 238 101 / 11%), transparent 29%),
+          var(--paper);
+      }
+
+      .shop-inner {
+        width: min(100%, 1050px);
+        margin: 0 auto;
+      }
+
+      .shop-intro {
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .section-kicker {
+        margin: 0 0 14px;
+        color: #698b35;
+        font-family: var(--pixel);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: clamp(40px, 6vw, 66px);
+        font-weight: 900;
+        letter-spacing: -0.075em;
+        line-height: 1;
+      }
+
+      .shop-description {
+        max-width: 440px;
+        margin: 18px auto 0;
+        color: #6d7467;
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      .product-card {
+        display: grid;
+        grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.15fr);
+        gap: clamp(28px, 6vw, 70px);
+        align-items: center;
+        margin-top: 51px;
+        padding: clamp(20px, 4vw, 36px);
+        border: 1px solid rgb(25 34 21 / 10%);
+        border-radius: 8px;
+        background: #fffef8;
+        box-shadow: 0 24px 70px rgb(40 50 30 / 9%);
+      }
+
+      .product-art {
+        position: relative;
+        display: grid;
+        min-height: 315px;
+        overflow: hidden;
+        place-items: center;
+        border: 1px solid rgb(183 238 101 / 17%);
+        border-radius: 5px;
+        background:
+          linear-gradient(135deg, rgb(183 238 101 / 5%) 25%, transparent 25%) 0 0 / 30px 30px,
+          linear-gradient(315deg, rgb(183 238 101 / 5%) 25%, transparent 25%) 0 0 / 30px 30px,
+          radial-gradient(ellipse at 50% 53%, #35472a, #1b2618 69%);
+      }
+
+      .product-art::before {
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        border: 1px solid rgb(183 238 101 / 22%);
+        border-radius: 50%;
+        box-shadow:
+          0 0 46px rgb(183 238 101 / 12%),
+          inset 0 0 40px rgb(183 238 101 / 9%);
+        content: "";
+      }
+
+      .product-art img {
+        position: relative;
+        z-index: 1;
+        width: 190px;
+        height: 190px;
+        object-fit: contain;
+        filter: drop-shadow(0 16px 18px rgb(0 0 0 / 35%));
+      }
+
+      .product-stamp {
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        padding: 8px 10px;
+        border: 1px solid rgb(183 238 101 / 35%);
+        border-radius: 3px;
+        color: var(--green);
+        background: rgb(17 22 15 / 76%);
+        font-family: var(--pixel);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .product-info {
+        padding: 8px 5px;
+      }
+
+      .product-label {
+        margin: 0 0 13px;
+        color: #72913f;
+        font-family: var(--pixel);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: clamp(32px, 4vw, 46px);
+        font-weight: 900;
+        letter-spacing: -0.07em;
+      }
+
+      .product-description {
+        max-width: 430px;
+        margin: 13px 0 0;
+        color: #73796e;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .product-divider {
+        height: 1px;
+        margin: 25px 0 20px;
+        background: rgb(25 34 21 / 10%);
+      }
+
+      .purchase-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .price {
+        margin: 0;
+        font-size: 35px;
+        font-weight: 900;
+        letter-spacing: -0.07em;
+        white-space: nowrap;
+      }
+
+      .price span {
+        color: #777e70;
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .purchase-button {
+        min-height: 48px;
+        padding: 0 18px;
+        white-space: nowrap;
+      }
+
+      .store-note {
+        max-width: 720px;
+        margin: 18px auto 0;
+        color: #7d8378;
+        font-size: 11px;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      .community {
+        padding: 0 22px 72px;
+        background: var(--paper);
+      }
+
+      .discord-widget {
+        display: block;
+        width: min(100%, 630px);
+        margin: 0 auto;
+        overflow: hidden;
+        border-radius: 6px;
+        color: #dcddde;
+        background: #202124;
+        box-shadow: 0 9px 26px rgb(24 27 20 / 13%);
+      }
+
+      .discord-widget-header {
+        display: flex;
+        min-height: 74px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 20px;
+        color: #fff;
+        background: #5865f2;
+      }
+
+      .discord-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .discord-icon {
+        width: 30px;
+        height: 24px;
+        flex: 0 0 auto;
+        fill: currentColor;
+      }
+
+      .discord-members-online {
+        font-size: 12px;
+        font-weight: 500;
+        text-align: right;
+      }
+
+      .discord-widget-body {
+        min-height: 186px;
+        padding: 20px;
+        background: #1e1f22;
+      }
+
+      .discord-label {
+        margin: 0 0 16px;
+        color: #aeb0b4;
+        font-size: 12px;
+      }
+
+      .discord-server {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .discord-server-avatar {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .discord-server-details {
+        display: grid;
+        gap: 4px;
+      }
+
+      .discord-guild-name {
+        color: #f2f3f5;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .discord-member-count {
+        color: #aeb0b4;
+        font-size: 12px;
+      }
+
+      .discord-presence {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 15px;
+        color: #b5bac1;
+        font-size: 12px;
+      }
+
+      .discord-presence-dot {
+        width: 8px;
+        height: 8px;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        background: #23a55a;
+        box-shadow: 0 0 0 3px rgb(35 165 90 / 15%);
+      }
+
+      .discord-invite-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 13px;
+        padding: 8px 11px;
+        border-radius: 4px;
+        color: #fff;
+        background: #5865f2;
+        font-size: 12px;
+        font-weight: 650;
+        transition: background 160ms ease;
+      }
+
+      .discord-widget-footer {
+        padding: 9px 20px;
+        border-top: 1px solid #2b2d31;
+        color: #72767d;
+        background: #1e1f22;
+        font-size: 12px;
+      }
+
+      .site-footer {
+        display: flex;
+        min-height: 104px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 22px clamp(22px, 6vw, 88px);
+        border-top: 1px solid rgb(255 255 255 / 8%);
+        color: #959d8d;
+        background: #11160f;
+        font-size: 11px;
+      }
+
+      .footer-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #d6ddca;
+        font-weight: 750;
+      }
+
+      .footer-brand img {
+        width: 31px;
+        height: 31px;
+        object-fit: contain;
+      }
+
+      .footer-copy {
+        display: grid;
+        max-width: 680px;
+        gap: 5px;
+        line-height: 1.55;
+        text-align: right;
+      }
+
+      .footer-disclaimer {
+        color: #899382;
+        font-size: 10px;
+      }
+
+      .purchase-dialog {
+        width: min(460px, calc(100% - 32px));
+        padding: 34px;
+        border: 1px solid rgb(183 238 101 / 22%);
+        border-radius: 8px;
+        color: var(--text);
+        background: #1b2318;
+        box-shadow: 0 28px 90px rgb(0 0 0 / 52%);
+      }
+
+      .purchase-dialog::backdrop {
+        background: rgb(7 10 6 / 74%);
+        backdrop-filter: blur(5px);
+      }
+
+      .dialog-close {
+        display: block;
+        width: 32px;
+        height: 32px;
+        margin: -15px -15px 20px auto;
+        border: 1px solid rgb(255 255 255 / 14%);
+        border-radius: 4px;
+        color: #d8dfce;
+        background: transparent;
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+      }
+
+      .dialog-kicker {
+        margin: 0 0 11px;
+        color: var(--green);
+        font-family: var(--pixel);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .purchase-dialog h2 {
+        font-size: 30px;
+        letter-spacing: -0.06em;
+        line-height: 1.05;
+      }
+
+      .purchase-dialog p:not(.dialog-kicker) {
+        margin: 14px 0 23px;
+        color: #b0b8a5;
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .dialog-confirm {
+        width: 100%;
+        min-height: 46px;
+      }
+
+      .button:focus-visible,
+      a:focus-visible,
+      .dialog-close:focus-visible {
+        outline: 2px solid var(--green-dark);
+        outline-offset: 3px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .header-nav a:hover {
+          color: var(--green);
+        }
+
+        .button:hover {
+          transform: translateY(-2px);
+        }
+
+        .button-primary:hover {
+          background: #c8f58a;
+        }
+
+        .button-secondary:hover {
+          border-color: rgb(183 238 101 / 45%);
+          color: var(--green);
+        }
+
+        .server-address:hover strong {
+          color: #d4ff99;
+        }
+
+        .orbit-cube:hover::before {
+          filter: brightness(1.18);
+        }
+
+        .discord-widget:hover .discord-invite-action {
+          background: #4752c4;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .site-header {
+          padding: 13px 18px;
+        }
+
+        .brand,
+        .brand img {
+          width: 48px;
+          height: 48px;
+        }
+
+        .header-nav {
+          gap: 18px;
+          padding: 0;
+        }
+
+        .header-nav a {
+          font-size: 12px;
+        }
+
+        .hero {
+          min-height: max(750px, 100svh);
+          padding: 126px 25px 120px;
+        }
+
+        .hero-copy {
+          max-width: 600px;
+        }
+
+        h1 {
+          font-size: clamp(42px, 11.8vw, 55px);
+        }
+
+        .server-address-label {
+          margin-top: 24px;
+        }
+
+        .server-address {
+          gap: 10px;
+        }
+
+        .server-address strong {
+          font-size: clamp(28px, 8vw, 34px);
+        }
+
+        .copy-chip {
+          padding: 7px 8px;
+          font-size: 8px;
+        }
+
+        .hero-orbit {
+          left: 74%;
+          top: 75%;
+          width: min(58vw, 270px);
+        }
+
+        .hero-character {
+          left: 74%;
+          top: 75%;
+          width: min(46vw, 185px);
+        }
+
+        .scroll-cue {
+          right: auto;
+          bottom: 31px;
+          left: 26px;
+          transform: none;
+        }
+
+        .hero-visual {
+          opacity: 0.7;
+        }
+
+        .shop {
+          padding: 85px 20px 82px;
+        }
+
+        .product-card {
+          grid-template-columns: 1fr;
+          gap: 26px;
+          max-width: 540px;
+          margin: 38px auto 0;
+        }
+
+        .product-art {
+          min-height: 260px;
+        }
+
+        .product-art::before,
+        .product-art img {
+          width: 165px;
+          height: 165px;
+        }
+
+        .product-info {
+          padding: 0 2px 3px;
+        }
+
+        .site-footer {
+          min-height: 80px;
+        }
+
+      }
+
+      @media (max-width: 430px) {
+        .header-nav {
+          gap: 8px;
+        }
+
+        .header-nav a {
+          font-size: 10px;
+        }
+
+        .hero-actions {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .button {
+          min-height: 49px;
+          padding: 0 16px;
+          font-size: 12px;
+        }
+
+        .discord-widget-header {
+          padding: 13px 15px;
+        }
+
+        .discord-widget-body {
+          padding: 17px 15px;
+        }
+
+        .discord-widget-footer {
+          padding-right: 15px;
+          padding-left: 15px;
+        }
+
+        .purchase-row {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .purchase-button {
+          width: 100%;
+        }
+
+        .site-footer {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .footer-copy {
+          text-align: left;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        :root {
+          scroll-behavior: auto;
+        }
+
+        .button {
+          transition:
+            background 180ms ease,
+            border-color 180ms ease,
+            color 180ms ease;
+        }
+
+        .button:hover {
+          transform: none;
+        }
+
+        .orbit-cube {
+          will-change: auto;
+        }
+
+        .orbit-cube::before {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="DooDos — главная">
+        <img src="logo.png" alt="DooDos" />
+      </a>
+      <nav class="header-nav" aria-label="Основная навигация">
+        <a href="#home">Главная</a>
+        <a href="#shop">Магазин</a>
+        <a href="rules.html">Правила</a>
+        <a href="info.html">Информация</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="home" aria-labelledby="hero-title">
+        <div
+          class="hero-visual"
+          id="orbit-stage"
+          role="group"
+          aria-label="Интерактивная орбита: перетаскивайте квадраты мышью или перемещайте клавишами со стрелками."
+        >
+          <div class="hero-orbit" aria-hidden="true"></div>
+          <svg class="orbit-lines" id="orbit-lines" aria-hidden="true"></svg>
+          <img class="hero-character" id="orbit-character" src="logo2.png" alt="" draggable="false" />
+          <span class="visually-hidden" id="orbit-status" aria-live="polite" aria-atomic="true"></span>
+        </div>
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <h1 id="hero-title">
+              <span class="hero-title-line">Лучший</span>
+              <span class="hero-title-line hero-title-mid">SMP</span>
+              <span class="hero-title-line">всего СНГ</span>
+            </h1>
+            <p class="server-address-label">IP сервера</p>
+            <button class="server-address" id="copy-address" type="button" aria-label="Скопировать IP сервера DooDos">
+              <strong>doodos.online</strong>
+              <span class="copy-chip">
+                Копировать
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2Zm2 0h5a2 2 0 0 1 2 2v5h2V5h-9v2ZM6 9v9h9v-9H6Z" />
+                </svg>
+              </span>
+            </button>
+            <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#shop">
+                Смотреть донат <span class="button-arrow" aria-hidden="true">↘</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <a class="scroll-cue" href="#shop">Листай к магазину <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <section class="shop" id="shop" aria-labelledby="shop-title">
+        <div class="shop-inner">
+          <div class="shop-intro">
+            <p class="section-kicker">Магазин DooDos</p>
+            <h2 id="shop-title">Услуги</h2>
+          </div>
+
+          <article class="product-card" aria-labelledby="product-title">
+            <div class="product-art" aria-hidden="true">
+              <img src="logo2.png" alt="" />
+            </div>
+            <div class="product-info">
+              <h3 id="product-title">Разбан</h3>
+              <p class="product-description">
+                Снятие блокировки аккаунта на сервере DooDos. Перед оформлением проверь свой игровой ник.
+              </p>
+              <div class="product-divider"></div>
+              <div class="purchase-row">
+                <p class="price">150 <span>₽</span></p>
+                <button class="button button-primary purchase-button" id="purchase-button" type="button">
+                  Купить разбан <span class="button-arrow" aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="community" aria-labelledby="community-title">
+        <a
+          class="discord-widget"
+          href="https://discord.gg/AEjEjG9zEX"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-labelledby="community-title discord-online"
+        >
+          <div class="discord-widget-header">
+            <div class="discord-brand">
+              <svg class="discord-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M19.7 5.2a18.7 18.7 0 0 0-4.6-1.4l-.6 1.2a17 17 0 0 0-5 0l-.6-1.2a18.6 18.6 0 0 0-4.6 1.4C1.4 9.5.6 13.7 1 17.8a18.8 18.8 0 0 0 5.7 2.9l1.2-1.9-1.8-.9.4-.3a13.3 13.3 0 0 0 11 0l.4.3-1.8.9 1.2 1.9a18.8 18.8 0 0 0 5.7-2.9c.5-4.8-.8-8.9-3.3-12.6ZM8.7 14.8c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 .9 2 2.2-.9 2.2-2 2.2Zm6.6 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 .9 2 2.2-.9 2.2-2 2.2Z" />
+              </svg>
+              <span id="community-title">Discord</span>
+            </div>
+            <span class="discord-members-online" id="discord-online">Загружаем статус…</span>
+          </div>
+          <div class="discord-widget-body">
+            <p class="discord-label">MEMBERS ONLINE</p>
+            <div class="discord-server">
+              <img class="discord-server-avatar" src="logo_discord.webp" alt="" />
+              <span class="discord-server-details">
+                <strong class="discord-guild-name" id="discord-guild">DooDos</strong>
+                <span class="discord-member-count" id="discord-members">Загружаем участников…</span>
+              </span>
+            </div>
+            <div class="discord-presence">
+              <span class="discord-presence-dot" aria-hidden="true"></span>
+              <span id="discord-presence-text">Загружаем онлайн…</span>
+            </div>
+            <span class="discord-invite-action">
+              Присоединиться к сообществу <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+        </a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#home">
+        <img src="logo.png" alt="" />
+        <span>DooDos</span>
+      </a>
+      <div class="footer-copy">
+        <span>© 2026 DooDos. Все права защищены.</span>
+        <span class="footer-disclaimer">
+          DooDos не связан с Mojang Studios, Microsoft или Minecraft.
+        </span>
+      </div>
+    </footer>
+
+    <dialog class="purchase-dialog" id="purchase-dialog" aria-labelledby="dialog-title">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Закрыть окно">×</button>
+      </form>
+      <p class="dialog-kicker">Покупка разбана</p>
+      <h2 id="dialog-title">Оплата пока не подключена</h2>
+      <p>
+        Эта кнопка не спишет деньги. Чтобы оформить разбан, свяжитесь с администрацией DooDos.
+      </p>
+      <form method="dialog">
+        <button class="button button-primary dialog-confirm">Понятно</button>
+      </form>
+    </dialog>
+
+    <script>
+      const purchaseButton = document.querySelector("#purchase-button");
+      const purchaseDialog = document.querySelector("#purchase-dialog");
+      const copyAddress = document.querySelector("#copy-address");
+      const copyFeedback = document.querySelector("#copy-feedback");
+      const orbitStage = document.querySelector("#orbit-stage");
+      const orbitLines = document.querySelector("#orbit-lines");
+      const orbitCharacter = document.querySelector("#orbit-character");
+      const orbitOutline = document.querySelector(".hero-orbit");
+      const orbitStatus = document.querySelector("#orbit-status");
+      const discordOnline = document.querySelector("#discord-online");
+      const discordMembers = document.querySelector("#discord-members");
+      const discordGuild = document.querySelector("#discord-guild");
+      const discordPresence = document.querySelector("#discord-presence-text");
+      const reducedMotionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const cubePalette = ["lime", "mint", "gold", "stone", "moss"];
+      const discordInviteEndpoint =
+        "https://discord.com/api/v10/invites/AEjEjG9zEX?with_counts=true";
+      const maxOrbitCubes = 5;
+      const cubeSize = 44;
+      const cubes = [];
+      let nextCubeId = 0;
+      let reducedMotion = reducedMotionPreference.matches;
+      let heroIsVisible = true;
+      let previousFrameTime = performance.now();
+      let orbitFrame = null;
+
+      function getOrbitGeometry() {
+        const stageRect = orbitStage.getBoundingClientRect();
+        const characterRect = orbitCharacter.getBoundingClientRect();
+        const compact = window.matchMedia("(max-width: 760px)").matches;
+        const baseRadius = compact
+          ? Math.min(stageRect.width * 0.16, stageRect.height * 0.13, 100)
+          : Math.min(stageRect.width * 0.18, stageRect.height * 0.29, 245);
+        // Radius of logo2's visible alpha silhouette relative to its image canvas.
+        const opaqueFrogRadius = Math.max(characterRect.width, characterRect.height) * 0.643;
+        const clearRadius = opaqueFrogRadius + 14 * 1.07 + 10;
+        const radius = Math.max(baseRadius, clearRadius);
+        const diameter = Math.ceil(radius * 2);
+        if (orbitOutline.style.width !== `${diameter}px`) {
+          orbitOutline.style.width = `${diameter}px`;
+        }
+
+        return {
+          width: stageRect.width,
+          height: stageRect.height,
+          centerX: characterRect.left + characterRect.width / 2 - stageRect.left,
+          centerY: characterRect.top + characterRect.height / 2 - stageRect.top,
+          radiusX: radius,
+          radiusY: radius,
+          clearanceRadius: clearRadius,
+        };
+      }
+
+      function getOrbitTarget(cube, geometry) {
+        const radialWobble = Math.sin(cube.angle * 1.9 + cube.phase) * cube.drift;
+        const sideWobble = Math.cos(cube.angle * 1.4 + cube.phase) * cube.drift * 0.55;
+        const slowOrbitDrift = Math.sin(cube.orbitShiftPhase * 0.61 + cube.phase) * cube.drift * 0.8;
+        const crossOrbitDrift = Math.cos(cube.orbitShiftPhase * 0.43 + cube.phase) * cube.drift * 0.65;
+        let x =
+          geometry.centerX +
+          Math.cos(cube.angle) * (geometry.radiusX + radialWobble + slowOrbitDrift) -
+          Math.sin(cube.angle) * sideWobble +
+          cube.orbitShiftX;
+        let y =
+          geometry.centerY +
+          Math.sin(cube.angle) * (geometry.radiusY + radialWobble - crossOrbitDrift) +
+          Math.cos(cube.angle) * sideWobble +
+          cube.orbitShiftY;
+        const fromCenterX = x - geometry.centerX;
+        const fromCenterY = y - geometry.centerY;
+        const distance = Math.hypot(fromCenterX, fromCenterY);
+
+        if (distance < geometry.clearanceRadius) {
+          const scale = geometry.clearanceRadius / (distance || 1);
+          x = geometry.centerX + fromCenterX * scale;
+          y = geometry.centerY + fromCenterY * scale;
+        }
+
+        return { x, y };
+      }
+
+      function getNearestOrbitAngle(cube, geometry) {
+        const samples = 180;
+        let nearestAngle = cube.angle;
+        let nearestDistance = Infinity;
+
+        for (let index = 0; index < samples; index += 1) {
+          const angle = (index / samples) * Math.PI * 2;
+          const target = getOrbitTarget({ ...cube, angle }, geometry);
+          const distance = Math.hypot(target.x - cube.x, target.y - cube.y);
+          if (distance < nearestDistance) {
+            nearestAngle = angle;
+            nearestDistance = distance;
+          }
+        }
+
+        return nearestAngle;
+      }
+
+      function renderCube(cube, geometry = getOrbitGeometry()) {
+        const rotation = (cube.rotation * Math.PI) / 180;
+        const deltaX = geometry.centerX - cube.x;
+        const deltaY = geometry.centerY - cube.y;
+        const localX = deltaX * Math.cos(rotation) + deltaY * Math.sin(rotation);
+        const localY = -deltaX * Math.sin(rotation) + deltaY * Math.cos(rotation);
+        const squareHalfSize = (14 * cube.scale) / Math.max(Math.abs(localX), Math.abs(localY), 1);
+        const edgeX = localX * squareHalfSize;
+        const edgeY = localY * squareHalfSize;
+        const connectorX = cube.x + edgeX * Math.cos(rotation) - edgeY * Math.sin(rotation);
+        const connectorY = cube.y + edgeX * Math.sin(rotation) + edgeY * Math.cos(rotation);
+
+        cube.element.style.transform =
+          `translate3d(${cube.x - cubeSize / 2}px, ${cube.y - cubeSize / 2}px, 0) ` +
+          `rotate(${cube.rotation}deg) scale(${cube.scale})`;
+        cube.element.style.opacity = String(cube.opacity);
+        cube.connector.setAttribute("x1", String(geometry.centerX));
+        cube.connector.setAttribute("y1", String(geometry.centerY));
+        cube.connector.setAttribute("x2", String(connectorX));
+        cube.connector.setAttribute("y2", String(connectorY));
+        cube.connector.style.opacity = String(cube.opacity * 0.78);
+      }
+
+      function createCube(angle, spawnPoint) {
+        const activeCount = cubes.filter((cube) => cube.mode !== "exiting").length;
+        if (activeCount >= maxOrbitCubes) return null;
+
+        const element = document.createElement("button");
+        const cubeId = nextCubeId++;
+        const connector = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        element.type = "button";
+        element.className = `orbit-cube orbit-cube--${cubePalette[cubeId % cubePalette.length]}`;
+        connector.classList.add("orbit-link");
+        element.setAttribute(
+          "aria-label",
+          "Перетащить квадрат. Стрелки перемещают, Escape возвращает на орбиту.",
+        );
+        element.dataset.cubeId = String(cubeId);
+
+        const cube = {
+          angle,
+          angularSpeed: (0.055 + Math.random() * 0.055) * (Math.random() < 0.5 ? -1 : 1),
+          phase: Math.random() * Math.PI * 2,
+          drift: 14 + Math.random() * 22,
+          orbitShiftX: 0,
+          orbitShiftY: 0,
+          orbitShiftPhase: Math.random() * Math.PI * 2,
+          orbitMorphPhase: Math.random() * Math.PI * 2,
+          rotation: Math.random() * 360,
+          spinSpeed: (Math.random() * 10 + 5) * (Math.random() < 0.5 ? -1 : 1),
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          mode: spawnPoint && !reducedMotion ? "entering" : "orbiting",
+          entryStartX: spawnPoint?.x ?? 0,
+          entryStartY: spawnPoint?.y ?? 0,
+          entryElapsed: 0,
+          entryDuration: 1.8,
+          opacity: spawnPoint && !reducedMotion ? 0 : 0.52,
+          scale: spawnPoint && !reducedMotion ? 0.78 : 1,
+          element,
+          connector,
+          pointerId: null,
+          replenish: false,
+          keyboardTimer: null,
+        };
+
+        const geometry = getOrbitGeometry();
+        const target = getOrbitTarget(cube, geometry);
+        if (spawnPoint && !reducedMotion) {
+          cube.x = spawnPoint.x;
+          cube.y = spawnPoint.y;
+        } else {
+          cube.x = target.x;
+          cube.y = target.y;
+        }
+
+        element.addEventListener("pointerdown", (event) => {
+          if (event.pointerType === "mouse" && event.button !== 0) return;
+          event.preventDefault();
+          const rect = orbitStage.getBoundingClientRect();
+          cube.pointerId = event.pointerId;
+          cube.mode = "dragging";
+          cube.vx = 0;
+          cube.vy = 0;
+          cube.lastPointerX = event.clientX - rect.left;
+          cube.lastPointerY = event.clientY - rect.top;
+          cube.offsetX = cube.x - cube.lastPointerX;
+          cube.offsetY = cube.y - cube.lastPointerY;
+          cube.lastPointerTime = performance.now();
+          element.dataset.dragging = "";
+          element.setPointerCapture(event.pointerId);
+        });
+
+        element.addEventListener("pointermove", (event) => {
+          if (cube.mode !== "dragging" || event.pointerId !== cube.pointerId) return;
+          const rect = orbitStage.getBoundingClientRect();
+          const pointerX = event.clientX - rect.left;
+          const pointerY = event.clientY - rect.top;
+          const nextX = pointerX + cube.offsetX;
+          const nextY = pointerY + cube.offsetY;
+          const elapsed = Math.max((performance.now() - cube.lastPointerTime) / 1000, 0.001);
+          cube.vx = Math.max(-1800, Math.min(1800, (nextX - cube.x) / elapsed));
+          cube.vy = Math.max(-1800, Math.min(1800, (nextY - cube.y) / elapsed));
+          cube.x = nextX;
+          cube.y = nextY;
+          cube.lastPointerX = pointerX;
+          cube.lastPointerY = pointerY;
+          cube.lastPointerTime = performance.now();
+          renderCube(cube);
+        });
+
+        const finishPointer = (event) => {
+          if (cube.mode !== "dragging" || event.pointerId !== cube.pointerId) return;
+          const pointerId = cube.pointerId;
+          cube.pointerId = null;
+          delete element.dataset.dragging;
+          if (element.hasPointerCapture(pointerId)) element.releasePointerCapture(pointerId);
+
+          const releaseSpeed = Math.hypot(cube.vx, cube.vy);
+          const maxReleaseSpeed = 260;
+          if (releaseSpeed > maxReleaseSpeed) {
+            const velocityScale = maxReleaseSpeed / releaseSpeed;
+            cube.vx *= velocityScale;
+            cube.vy *= velocityScale;
+          }
+          settleCube(cube, true);
+        };
+
+        element.addEventListener("pointerup", finishPointer);
+        element.addEventListener("pointercancel", finishPointer);
+        element.addEventListener("lostpointercapture", finishPointer);
+        element.addEventListener("keydown", (event) => moveCubeWithKeyboard(event, cube));
+
+        orbitLines.append(connector);
+        orbitStage.append(element);
+        cubes.push(cube);
+        renderCube(cube, geometry);
+        return cube;
+      }
+
+      function settleCube(cube, preserveVelocity = false) {
+        window.clearTimeout(cube.keyboardTimer);
+        cube.element.removeAttribute("data-dragging");
+        if (!preserveVelocity) {
+          cube.vx = 0;
+          cube.vy = 0;
+        }
+        if (cube.mode === "dragging" || cube.mode === "keyboard") {
+          cube.angle = getNearestOrbitAngle(cube, getOrbitGeometry());
+        }
+        if (reducedMotion) {
+          const target = getOrbitTarget(cube, getOrbitGeometry());
+          cube.x = target.x;
+          cube.y = target.y;
+          cube.vx = 0;
+          cube.vy = 0;
+          cube.opacity = 0.52;
+          cube.scale = 1;
+          cube.mode = "orbiting";
+          renderCube(cube);
+        } else {
+          cube.mode = "settling";
+        }
+      }
+
+      function moveCubeWithKeyboard(event, cube) {
+        const directions = {
+          ArrowUp: [0, -26],
+          ArrowRight: [26, 0],
+          ArrowDown: [0, 26],
+          ArrowLeft: [-26, 0],
+        };
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          settleCube(cube);
+          return;
+        }
+
+        const direction = directions[event.key];
+        if (!direction) return;
+        event.preventDefault();
+        if (cube.mode === "orbiting") {
+          const target = getOrbitTarget(cube, getOrbitGeometry());
+          cube.x = target.x;
+          cube.y = target.y;
+        }
+        cube.mode = "keyboard";
+        cube.x += direction[0];
+        cube.y += direction[1];
+        renderCube(cube);
+
+        window.clearTimeout(cube.keyboardTimer);
+        cube.keyboardTimer = window.setTimeout(() => {
+          if (cube.mode === "keyboard") settleCube(cube);
+        }, 700);
+      }
+
+      function spawnCubeFromEdge() {
+        if (cubes.filter((cube) => cube.mode !== "exiting").length >= maxOrbitCubes) return;
+        const geometry = getOrbitGeometry();
+        const edge = Math.floor(Math.random() * 4);
+        const padding = cubeSize + 12;
+        const spawnPoint = [
+          { x: -padding, y: Math.random() * geometry.height },
+          { x: geometry.width + padding, y: Math.random() * geometry.height },
+          { x: Math.random() * geometry.width, y: -padding },
+          { x: Math.random() * geometry.width, y: geometry.height + padding },
+        ][edge];
+        createCube(Math.random() * Math.PI * 2, spawnPoint);
+      }
+
+      function animateOrbit(now) {
+        orbitFrame = null;
+        if (document.hidden || !heroIsVisible || reducedMotion) return;
+
+        const delta = Math.min((now - previousFrameTime) / 1000, 0.032);
+        previousFrameTime = now;
+        const geometry = getOrbitGeometry();
+        for (const cube of [...cubes]) {
+          if (cube.mode === "orbiting") {
+            cube.angle += cube.angularSpeed * delta;
+            cube.rotation += cube.spinSpeed * delta;
+            cube.orbitShiftPhase += delta * 0.12;
+            cube.orbitMorphPhase += delta * 0.22;
+            cube.orbitShiftX = Math.sin(cube.orbitShiftPhase) * 18;
+            cube.orbitShiftY = Math.cos(cube.orbitShiftPhase * 0.73) * 14;
+            cube.scale = 0.88 + (Math.sin(cube.orbitMorphPhase) + 1) * 0.09;
+            const target = getOrbitTarget(cube, geometry);
+            cube.x = target.x;
+            cube.y = target.y;
+          } else if (cube.mode === "settling") {
+            const target = getOrbitTarget(cube, geometry);
+            const steps = Math.max(1, Math.ceil(delta / 0.016));
+            const step = delta / steps;
+            const edgePadding = cubeSize * 0.75;
+            const maxX = Math.max(edgePadding, geometry.width - edgePadding);
+            const maxY = Math.max(edgePadding, geometry.height - edgePadding);
+            for (let index = 0; index < steps; index += 1) {
+              cube.vx += (0.9 * (target.x - cube.x) - 1.8 * cube.vx) * step;
+              cube.vy += (0.9 * (target.y - cube.y) - 1.8 * cube.vy) * step;
+              cube.x += cube.vx * step;
+              cube.y += cube.vy * step;
+              if (cube.x < edgePadding) {
+                cube.x = edgePadding;
+                cube.vx = Math.max(0, Math.abs(cube.vx) * 0.18);
+              } else if (cube.x > maxX) {
+                cube.x = maxX;
+                cube.vx = -Math.max(0, Math.abs(cube.vx) * 0.18);
+              }
+              if (cube.y < edgePadding) {
+                cube.y = edgePadding;
+                cube.vy = Math.max(0, Math.abs(cube.vy) * 0.18);
+              } else if (cube.y > maxY) {
+                cube.y = maxY;
+                cube.vy = -Math.max(0, Math.abs(cube.vy) * 0.18);
+              }
+            }
+            if (Math.hypot(target.x - cube.x, target.y - cube.y) < 1 && Math.hypot(cube.vx, cube.vy) < 5) {
+              cube.x = target.x;
+              cube.y = target.y;
+              cube.vx = 0;
+              cube.vy = 0;
+              cube.mode = "orbiting";
+            }
+          } else if (cube.mode === "entering") {
+            cube.entryElapsed += delta;
+            const progress = Math.min(cube.entryElapsed / cube.entryDuration, 1);
+            const eased = 1 - (1 - progress) ** 2;
+            const target = getOrbitTarget(cube, geometry);
+            cube.x = cube.entryStartX + (target.x - cube.entryStartX) * eased;
+            cube.y = cube.entryStartY + (target.y - cube.entryStartY) * eased;
+            cube.opacity = 0.52 * eased;
+            cube.scale = 0.78 + 0.22 * eased;
+            if (progress === 1) cube.mode = "orbiting";
+          }
+          renderCube(cube, geometry);
+        }
+        orbitFrame = window.requestAnimationFrame(animateOrbit);
+      }
+
+      function startOrbitLoop() {
+        if (orbitFrame === null && !document.hidden && heroIsVisible && !reducedMotion) {
+          previousFrameTime = performance.now();
+          orbitFrame = window.requestAnimationFrame(animateOrbit);
+        }
+      }
+
+      function stopOrbitLoop() {
+        if (orbitFrame !== null) {
+          window.cancelAnimationFrame(orbitFrame);
+          orbitFrame = null;
+        }
+      }
+
+      for (let index = 0; index < maxOrbitCubes; index += 1) {
+        createCube((Math.PI * 2 * index) / maxOrbitCubes - Math.PI / 2);
+      }
+      startOrbitLoop();
+
+      if ("IntersectionObserver" in window) {
+        const heroObserver = new IntersectionObserver(([entry]) => {
+          heroIsVisible = entry.isIntersecting;
+          previousFrameTime = performance.now();
+          if (heroIsVisible) startOrbitLoop();
+          else stopOrbitLoop();
+        });
+        heroObserver.observe(document.querySelector("#home"));
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopOrbitLoop();
+        } else {
+          startOrbitLoop();
+        }
+      });
+
+      reducedMotionPreference.addEventListener("change", (event) => {
+        reducedMotion = event.matches;
+        if (reducedMotion) {
+          stopOrbitLoop();
+          for (const cube of [...cubes]) {
+            settleCube(cube);
+          }
+        } else {
+          startOrbitLoop();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        const geometry = getOrbitGeometry();
+        for (const cube of cubes) {
+          if (cube.mode !== "orbiting") continue;
+          const target = getOrbitTarget(cube, geometry);
+          cube.x = target.x;
+          cube.y = target.y;
+          renderCube(cube, geometry);
+        }
+      });
+
+      const cursorGlow = document.querySelector("#cursor-glow");
+      window.addEventListener("pointermove", (event) => {
+        const heroRect = document.querySelector("#home").getBoundingClientRect();
+        const inHero =
+          event.clientX >= heroRect.left &&
+          event.clientX <= heroRect.right &&
+          event.clientY >= heroRect.top &&
+          event.clientY <= heroRect.bottom;
+        cursorGlow.classList.toggle("is-visible", inHero);
+        if (!inHero) return;
+        cursorGlow.style.left = `${event.clientX}px`;
+        cursorGlow.style.top = `${event.clientY}px`;
+      }, { passive: true });
+
+      document.addEventListener("pointerdown", (event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        const heroRect = document.querySelector("#home").getBoundingClientRect();
+        if (
+          event.clientX < heroRect.left ||
+          event.clientX > heroRect.right ||
+          event.clientY < heroRect.top ||
+          event.clientY > heroRect.bottom
+        ) return;
+        const glow = document.createElement("div");
+        glow.className = "click-glow";
+        glow.style.left = `${event.clientX}px`;
+        glow.style.top = `${event.clientY}px`;
+        document.body.append(glow);
+        glow.addEventListener("animationend", () => glow.remove(), { once: true });
+      });
+
+      async function updateDiscordWidget() {
+        try {
+          const response = await fetch(discordInviteEndpoint);
+          if (!response.ok) {
+            throw new Error(`Discord invite request failed with status ${response.status}`);
+          }
+
+          const invite = await response.json();
+          const onlineCount = invite.approximate_presence_count;
+          const memberCount = invite.approximate_member_count;
+          if (!Number.isFinite(onlineCount) || !Number.isFinite(memberCount)) {
+            throw new Error("Discord invite response did not include member counts");
+          }
+
+          discordOnline.textContent = `${new Intl.NumberFormat("en").format(onlineCount)} Members Online`;
+          discordPresence.textContent = `${new Intl.NumberFormat("ru-RU").format(onlineCount)} сейчас онлайн`;
+          const countRule = new Intl.PluralRules("ru").select(memberCount);
+          const memberWord = {
+            one: "участник",
+            few: "участника",
+            many: "участников",
+            other: "участника",
+          }[countRule];
+          discordMembers.textContent =
+            `${new Intl.NumberFormat("ru-RU").format(memberCount)} ${memberWord}`;
+
+          if (typeof invite.guild?.name === "string") {
+            discordGuild.textContent = invite.guild.name;
+          }
+        } catch (error) {
+          console.error("Не удалось загрузить статистику Discord.", error);
+          discordOnline.textContent = "Members Online —";
+          discordMembers.textContent = "Онлайн-статус недоступен";
+          discordPresence.textContent = "Статус Discord временно недоступен";
+        }
+      }
+
+      void updateDiscordWidget();
+
+      purchaseButton.addEventListener("click", () => {
+        purchaseDialog.showModal();
+      });
+
+      copyAddress.addEventListener("click", async () => {
+        if (!navigator.clipboard?.writeText) {
+          copyFeedback.textContent = "Скопируй IP вручную: doodos.online";
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText("doodos.online");
+          copyFeedback.textContent = "IP сервера скопирован";
+        } catch (error) {
+          console.error("Не удалось скопировать IP сервера.", error);
+          copyFeedback.textContent = "Не удалось скопировать автоматически. IP: doodos.online";
+        }
+      });
+
+      purchaseDialog.addEventListener("click", (event) => {
+        if (event.target === purchaseDialog) {
+          purchaseDialog.close();
+        }
+      });
+    </script>
+  </body>
+</html>
