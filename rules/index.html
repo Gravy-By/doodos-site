@@ -1,0 +1,1342 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Правила игрового сервера DooDos и его сообщества."
+    />
+    <meta name="theme-color" content="#11160f" />
+    <link rel="icon" type="image/png" href="logo2.png" />
+    <title>Правила сервера — DooDos</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --panel: #f6f8fa;
+        --paper: #ffffff;
+        --ink: #24292f;
+        --text: #1f2328;
+        --muted: #656d76;
+        --green: #2b7a3d;
+        --green-dark: #1f6332;
+        --line: #d8dee4;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        scroll-behavior: smooth;
+        scroll-padding-top: 30px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        display: flex;
+        min-height: 100vh;
+        flex-direction: column;
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+      }
+
+      body[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #11160f;
+        --panel: #171d14;
+        --paper: #11160f;
+        --ink: #edf1e7;
+        --text: #edf1e7;
+        --muted: #adb5a4;
+        --line: rgb(240 245 225 / 13%);
+        color: var(--ink);
+        background: var(--bg);
+      }
+
+      body[data-theme="dark"] .site-header,
+      body[data-theme="dark"] .rules-layout,
+      body[data-theme="dark"] .rules-main,
+      body[data-theme="dark"] .rule-section,
+      body[data-theme="dark"] .site-footer {
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      body[data-theme="dark"] .rules-sidebar,
+      body[data-theme="dark"] .rules-summary,
+      body[data-theme="dark"] .rule-list li,
+      body[data-theme="dark"] .section-index,
+      body[data-theme="dark"] .rules-search,
+      body[data-theme="dark"] .rules-search kbd {
+        color: var(--ink);
+        background: var(--panel);
+        border-color: var(--line);
+      }
+
+      body[data-theme="dark"] h1,
+      body[data-theme="dark"] h2,
+      body[data-theme="dark"] .rules-nav a,
+      body[data-theme="dark"] .rules-group summary,
+      body[data-theme="dark"] .header-nav a,
+      body[data-theme="dark"] .footer-brand {
+        color: var(--ink);
+      }
+
+      body,
+      .site-header,
+      .rules-layout,
+      .rules-main,
+      .rules-sidebar,
+      .rule-section,
+      .section-index,
+      .rule-list li,
+      .rules-summary,
+      .rules-search,
+      .rules-search kbd,
+      .site-footer {
+        transition:
+          background-color 220ms var(--ease-out),
+          border-color 220ms var(--ease-out),
+          color 220ms var(--ease-out);
+      }
+
+      main {
+        flex: 1;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .skip-link {
+        position: fixed;
+        z-index: 10;
+        top: 10px;
+        left: 10px;
+        padding: 10px 14px;
+        border-radius: 4px;
+        color: var(--ink);
+        background: var(--green);
+        transform: translateY(-150%);
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      .site-header {
+        position: sticky;
+        z-index: 5;
+        top: 0;
+        display: grid;
+        width: 100%;
+        grid-template-columns: auto minmax(180px, 430px) auto;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 8px clamp(10px, 2vw, 28px);
+        border-bottom: 1px solid var(--line);
+        color: var(--ink);
+        background: rgb(255 255 255 / 94%);
+        backdrop-filter: blur(16px);
+      }
+
+      .theme-toggle {
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        color: var(--ink);
+        background: var(--panel);
+        cursor: pointer;
+        transition:
+          background-color 220ms var(--ease-out),
+          color 220ms var(--ease-out),
+          transform 220ms var(--ease-out);
+      }
+
+      .header-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .theme-toggle svg {
+        width: 17px;
+        height: 17px;
+        fill: currentColor;
+      }
+
+      .theme-toggle:active {
+        transform: rotate(-12deg) scale(0.94);
+      }
+
+      .theme-toggle .moon-icon {
+        display: none;
+      }
+
+      body[data-theme="dark"] .theme-toggle .sun-icon {
+        display: none;
+      }
+
+      body[data-theme="dark"] .theme-toggle .moon-icon {
+        display: block;
+      }
+
+      .brand,
+      .brand img {
+        display: block;
+        width: 54px;
+        height: 54px;
+      }
+
+      .brand img {
+        object-fit: contain;
+      }
+
+      .header-nav {
+        display: flex;
+        align-items: center;
+        gap: clamp(12px, 2vw, 28px);
+      }
+
+      .header-nav a {
+        color: #57606a;
+        font-size: 13px;
+        font-weight: 650;
+        transition: color 180ms ease;
+      }
+
+      .header-nav a[aria-current="page"] {
+        color: var(--green);
+      }
+
+      .rules-search {
+        display: flex;
+        min-width: 0;
+        height: 38px;
+        align-items: center;
+        gap: 9px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: #6a737d;
+        background: #f6f8fa;
+      }
+
+      .rules-search svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+        fill: currentColor;
+      }
+
+      .rules-search input {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        color: var(--ink);
+        background: transparent;
+        font: inherit;
+        font-size: 12px;
+      }
+
+      .rules-search input::placeholder {
+        color: #6a737d;
+      }
+
+      .rules-search kbd {
+        flex: 0 0 auto;
+        padding: 2px 5px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        background: #fff;
+        font-family: inherit;
+        font-size: 10px;
+      }
+
+      .rules-eyebrow,
+      .section-index {
+        color: #6a737d;
+        font-family: "Courier New", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .rules-eyebrow {
+        margin: 0 0 16px;
+      }
+
+      h1 {
+        margin: 0;
+        color: #1f2328;
+        font-size: clamp(36px, 5vw, 48px);
+        font-weight: 750;
+        letter-spacing: -0.045em;
+        line-height: 1.15;
+      }
+
+      .rules-intro {
+        max-width: 600px;
+        margin: 15px 0 0;
+        color: #57606a;
+        font-size: 15px;
+        line-height: 1.65;
+      }
+
+      .rules-layout {
+        display: grid;
+        width: 100%;
+        min-height: calc(100vh - 72px);
+        grid-template-columns: 300px minmax(0, 1fr);
+        align-items: start;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+      }
+
+      .rules-main {
+        grid-column: 2;
+        min-width: 0;
+        width: min(100%, 930px);
+        margin: 0 auto;
+        padding: clamp(34px, 5vw, 60px) clamp(26px, 6vw, 80px) 88px;
+      }
+
+      .rules-sidebar {
+        position: fixed;
+        z-index: 4;
+        left: 0;
+        top: 72px;
+        width: 300px;
+        height: calc(100vh - 72px);
+        overflow-y: auto;
+        padding: 28px 24px 28px 64px;
+        border-right: 1px solid var(--line);
+        background: var(--panel);
+      }
+
+      .rules-group {
+        margin: 0 0 12px;
+      }
+
+      .rules-welcome-link {
+        margin: 0 0 18px;
+      }
+
+      .rules-welcome-link a {
+        display: block;
+        padding: 9px 8px;
+        border-radius: 4px;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .rules-welcome-link a.is-active {
+        color: var(--green-dark);
+        background: rgb(43 122 61 / 9%);
+      }
+
+      .rules-group-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0;
+        padding: 8px;
+        color: #24292f;
+        font-size: 12px;
+        font-weight: 650;
+        border-radius: 4px;
+        transition:
+          color 160ms ease,
+          background 160ms ease,
+          transform 160ms ease;
+      }
+
+      .rules-group-title::after {
+        width: 7px;
+        height: 7px;
+        flex: 0 0 7px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        content: "";
+        transform: rotate(45deg);
+        transition: transform 160ms ease;
+      }
+
+      .rules-group[data-collapsed="true"] .rules-group-title::after {
+        transform: rotate(-45deg);
+      }
+
+      .rules-group-title.is-active {
+        color: var(--green-dark);
+        background: rgb(43 122 61 / 9%);
+        transform: translateX(3px);
+      }
+
+      .rules-nav {
+        display: grid;
+        gap: 4px;
+        max-height: 180px;
+        overflow: hidden;
+        padding-left: 13px;
+        opacity: 1;
+        transition:
+          max-height 180ms var(--ease-out),
+          opacity 180ms ease;
+      }
+
+      .rules-group[data-collapsed="true"] .rules-nav {
+        max-height: 0;
+        opacity: 0;
+      }
+
+      .rules-nav a {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 9px 8px;
+        border-radius: 3px;
+        color: #57606a;
+        font-size: 12px;
+        line-height: 1.35;
+        transition:
+          color 160ms ease,
+          background 160ms ease,
+          transform 160ms ease;
+      }
+
+      .rules-nav a.is-active {
+        color: var(--green-dark);
+        background: rgb(43 122 61 / 9%);
+        transform: translateX(3px);
+      }
+
+      .rules-nav a span {
+        color: #6a737d;
+        font-family: "Courier New", monospace;
+        font-size: 10px;
+      }
+
+      body[data-theme="dark"] .rules-group-title,
+      body[data-theme="dark"] .rules-nav a {
+        color: var(--ink);
+      }
+
+      body[data-theme="dark"] .rules-nav a.is-active,
+      body[data-theme="dark"] .rules-group-title.is-active,
+      body[data-theme="dark"] .rules-welcome-link a.is-active {
+        color: #b7ee9b;
+        background: rgb(111 173 87 / 20%);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        body[data-theme="dark"] .rules-nav a:hover,
+        body[data-theme="dark"] .rules-group-title:hover {
+          color: #b7ee9b;
+          background: rgb(111 173 87 / 20%);
+        }
+      }
+
+      .rules-summary {
+        margin: 26px 0 25px;
+        padding: 16px 19px;
+        border-left: 3px solid var(--green);
+        color: #57606a;
+        background: #f6f8fa;
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .rules-welcome {
+        min-height: 320px;
+      }
+
+      .rules-welcome[hidden],
+      .rules-page-header[hidden],
+      .rule-pagination[hidden] {
+        display: none;
+      }
+
+      .rule-pagination {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .rule-pagination a {
+        position: relative;
+        display: grid;
+        min-height: 72px;
+        gap: 5px;
+        align-content: center;
+        padding: 12px 42px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--panel);
+        transition:
+          border-color 180ms ease,
+          transform 180ms var(--ease-out);
+      }
+
+      .rule-pagination a:hover {
+        border-color: rgb(43 122 61 / 45%);
+        transform: translateY(-2px);
+      }
+
+      .rule-pagination span {
+        color: #6a737d;
+        font-size: 10px;
+        text-transform: uppercase;
+      }
+
+      .rule-pagination strong {
+        font-size: 13px;
+      }
+
+      .rule-pagination-next {
+        text-align: right;
+      }
+
+      @media (max-width: 600px) {
+        .rule-pagination {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .rule-pagination-prev::before,
+      .rule-pagination-next::after {
+        position: absolute;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        color: var(--muted);
+        content: "";
+      }
+
+      .rule-pagination-prev::before {
+        left: 16px;
+        transform: translateY(-50%) rotate(135deg);
+      }
+
+      .rule-pagination-next::after {
+        right: 16px;
+        transform: translateY(-50%) rotate(-45deg);
+      }
+
+      .rule-section {
+        margin: 18px 0 0;
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(31 35 40 / 4%);
+        scroll-margin-top: 92px;
+      }
+
+      .rule-section[hidden],
+      .rules-nav a[hidden],
+      .rules-no-results[hidden] {
+        display: none;
+      }
+
+      .rules-no-results {
+        padding: 28px 0;
+        color: #57606a;
+        font-size: 14px;
+      }
+
+      .rule-section-header {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: start;
+        gap: 15px;
+        margin-bottom: 16px;
+      }
+
+      .section-index {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--green);
+        background: rgb(43 122 61 / 8%);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      body[data-theme="dark"] .section-index {
+        border-color: rgb(183 238 101 / 18%);
+        color: #b7ee65;
+        background: rgb(183 238 101 / 9%);
+      }
+
+      h2 {
+        margin: 0;
+        color: #1f2328;
+        font-size: clamp(21px, 3vw, 26px);
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1.15;
+      }
+
+      .section-caption {
+        margin: 7px 0 0;
+        color: #6a737d;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .rule-list {
+        display: grid;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: rule;
+      }
+
+      .rule-list li {
+        display: grid;
+        grid-template-columns: 31px minmax(0, 1fr);
+        gap: 12px;
+        margin: 8px 0 0;
+        padding: 13px 14px;
+        border: 1px solid #eaeef2;
+        border-radius: 6px;
+        background: #fbfcfd;
+        counter-increment: rule;
+      }
+
+      .rule-list li::before {
+        color: #8c959f;
+        content: counter(rule, decimal-leading-zero);
+        font-family: "Courier New", monospace;
+        font-size: 10px;
+        line-height: 1.7;
+      }
+
+      .rule-list strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #24292f;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.5;
+      }
+
+      .rule-list p {
+        margin: 0;
+        color: #57606a;
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 0 18px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        color: #fff;
+        background: var(--green);
+        font-size: 12px;
+        font-weight: 800;
+        transition:
+          background 180ms ease,
+          transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .site-footer {
+        display: flex;
+        min-height: 100px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px clamp(22px, 6vw, 88px);
+        border-top: 1px solid var(--line);
+        color: #57606a;
+        background: #fff;
+        font-size: 11px;
+      }
+
+      .footer-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--ink);
+        font-weight: 750;
+      }
+
+      .footer-brand img {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+      }
+
+      .footer-copy {
+        display: grid;
+        max-width: 680px;
+        gap: 5px;
+        line-height: 1.55;
+        text-align: right;
+      }
+
+      .footer-disclaimer {
+        color: #6a737d;
+        font-size: 10px;
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--green-dark);
+        outline-offset: 3px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .header-nav a:hover {
+          color: var(--green);
+        }
+
+        .rules-nav a:hover {
+          color: #1f6332;
+          background: #e8f1e8;
+        }
+
+        .button:hover {
+          background: #236b35;
+          transform: translateY(-2px);
+        }
+      }
+
+      @media (max-width: 760px) {
+        .site-header {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+          padding: 9px 18px;
+        }
+
+        .header-brand {
+          grid-column: 1;
+          grid-row: 1;
+        }
+
+        .brand,
+        .brand img {
+          width: 48px;
+          height: 48px;
+        }
+
+        .header-nav {
+          grid-column: 1;
+          grid-row: 2;
+          justify-self: stretch;
+          justify-content: space-between;
+          gap: 8px;
+          min-width: 0;
+        }
+
+        .header-nav a {
+          font-size: 10px;
+        }
+
+        .rules-search {
+          grid-column: 1;
+          grid-row: 3;
+        }
+
+        .rules-layout {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+
+        .rules-sidebar {
+          position: sticky;
+          top: 134px;
+          left: auto;
+          width: auto;
+          height: auto;
+          max-height: 30vh;
+          overflow: auto;
+          padding: 16px 20px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .rules-nav {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 3px;
+        }
+
+        .rules-nav a {
+          padding: 8px;
+        }
+
+        .rules-main {
+          grid-column: 1;
+          width: 100%;
+          padding: 38px 24px 64px;
+        }
+
+      }
+
+      @media (max-width: 430px) {
+        .header-nav {
+          gap: 10px;
+        }
+
+        .header-nav a {
+          font-size: 10px;
+        }
+
+        .site-header {
+          padding-right: 14px;
+          padding-left: 14px;
+        }
+
+        .header-nav {
+          gap: 9px;
+        }
+
+        .rule-section {
+          padding: 22px 0;
+        }
+
+        .site-footer {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .footer-copy {
+          text-align: left;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        :root {
+          scroll-behavior: auto;
+        }
+
+        .button {
+          transition: background 180ms ease;
+        }
+
+        body,
+        .site-header,
+        .rules-layout,
+        .rules-main,
+        .rules-sidebar,
+        .rule-section,
+        .rule-list li,
+        .rules-summary,
+        .rules-search,
+        .rules-search kbd,
+        .rules-nav,
+        .rules-group-title,
+        .theme-toggle {
+          transition-duration: 1ms;
+        }
+
+        .button:hover {
+          transform: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#rules-content">Перейти к правилам</a>
+    <header class="site-header">
+      <div class="header-brand">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <g class="sun-icon">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M11 1h2v4h-2zm0 18h2v4h-2zM1 11h4v2H1zm18 0h4v2h-4zM4.22 5.64l1.42-1.42 2.83 2.83-1.42 1.42zm11.31 11.31 1.42-1.42 2.83 2.83-1.42 1.42zM4.22 18.36l2.83-2.83 1.42 1.42-2.83 2.83zm11.31-11.31 2.83-2.83 1.42 1.42-2.83 2.83z" />
+            </g>
+            <path class="moon-icon" d="M20.7 15.3A8.8 8.8 0 0 1 8.7 3.3 9.5 9.5 0 1 0 20.7 15.3Z" />
+          </svg>
+        </button>
+        <a class="brand" href="/#home" aria-label="DooDos — главная">
+          <img src="/logo.png" alt="DooDos" />
+        </a>
+      </div>
+      <label class="rules-search">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10.7 9.6a5.3 5.3 0 1 0-1.1 1.1l3.6 3.6 1.1-1.1-3.6-3.6ZM6.7 10.4a3.7 3.7 0 1 1 0-7.4 3.7 3.7 0 0 1 0 7.4Z" />
+        </svg>
+        <input
+          id="rules-search"
+          type="search"
+          placeholder="Поиск по правилам…"
+          aria-label="Поиск по правилам"
+          autocomplete="off"
+        />
+        <kbd>Ctrl K</kbd>
+      </label>
+      <nav class="header-nav" aria-label="Основная навигация">
+        <a href="/#home">Главная</a>
+        <a href="/#shop">Магазин</a>
+        <a href="/rules" aria-current="page">Правила</a>
+        <a href="/info">Информация</a>
+      </nav>
+    </header>
+
+    <main id="rules-content">
+      <div class="rules-layout">
+        <aside class="rules-sidebar" aria-label="Навигация по правилам">
+          <div class="rules-welcome-link">
+            <a href="#welcome">Добро пожаловать!</a>
+          </div>
+          <div class="rules-group">
+            <a class="rules-group-title rules-category-link" href="#category-general" aria-expanded="true" aria-controls="general-subcategories">Общие правила</a>
+            <nav class="rules-nav" id="general-subcategories" aria-label="Общие правила">
+              <a href="#general"><span>01</span> Общие положения</a>
+            </nav>
+          </div>
+          <div class="rules-group">
+            <a class="rules-group-title rules-category-link" href="#category-community" aria-expanded="true" aria-controls="community-subcategories">Правила сообщества</a>
+            <nav class="rules-nav" id="community-subcategories" aria-label="Правила сообщества">
+              <a href="#chat"><span>02</span> Общение</a>
+              <a href="#moderation"><span>05</span> Модерация</a>
+            </nav>
+          </div>
+          <div class="rules-group">
+            <a class="rules-group-title rules-category-link" href="#category-gameplay" aria-expanded="true" aria-controls="gameplay-subcategories">Правила игры</a>
+            <nav class="rules-nav" id="gameplay-subcategories" aria-label="Правила игры">
+              <a href="#gameplay"><span>03</span> Игровой процесс</a>
+              <a href="#accounts"><span>04</span> Аккаунты</a>
+            </nav>
+          </div>
+        </aside>
+
+        <div class="rules-main">
+          <section class="rules-welcome" id="welcome" aria-labelledby="welcome-title">
+            <p class="rules-eyebrow">DooDos / Правила сервера</p>
+            <h1 id="welcome-title">Добро пожаловать!</h1>
+            <p class="rules-intro">
+              Выберите категорию слева, чтобы посмотреть правила сервера DooDos.
+            </p>
+            <p class="rules-summary">
+              Подключаясь к серверу и официальным площадкам DooDos, вы соглашаетесь соблюдать эти
+              правила. Незнание правил не отменяет ответственности за их нарушение.
+            </p>
+          </section>
+          <header class="rules-page-header">
+            <p class="rules-eyebrow">DooDos / Правила сервера</p>
+            <h1 id="rules-title">Правила сервера</h1>
+            <p class="rules-intro">
+              Общие правила игры и общения в DooDos. Они помогают сохранять комфортную и честную
+              атмосферу для всех игроков.
+            </p>
+          </header>
+
+          <p class="rules-summary">
+            Подключаясь к серверу и официальным площадкам DooDos, вы соглашаетесь соблюдать эти
+            правила. Незнание правил не отменяет ответственности за их нарушение.
+          </p>
+
+          <section class="rule-section" id="general" aria-labelledby="general-title">
+            <div class="rule-section-header">
+              <span class="section-index">01</span>
+              <div>
+                <h2 id="general-title">Общие положения</h2>
+                <p class="section-caption">Базовые принципы участия в проекте.</p>
+              </div>
+            </div>
+            <ol class="rule-list">
+              <li>
+                <div>
+                  <strong>Относитесь к игрокам и команде уважительно.</strong>
+                  <p>Оскорбления, травля, угрозы и публикация чужих личных данных запрещены.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Следуйте указаниям администрации по соблюдению правил.</strong>
+                  <p>Спорные ситуации можно спокойно обсудить через официальные каналы связи.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Сообщайте об ошибках и уязвимостях.</strong>
+                  <p>Не используйте найденные баги для получения преимущества или ущерба проекту.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <nav class="rule-pagination" data-for="general" aria-label="Переключение категорий правил">
+            <a class="rule-pagination-prev" href="#welcome" hidden>
+              <span>Предыдущая категория</span>
+              <strong>Добро пожаловать</strong>
+            </a>
+            <a class="rule-pagination-next" href="#chat">
+              <span>Следующая категория</span>
+              <strong>Правила сообщества</strong>
+            </a>
+          </nav>
+
+          <section class="rule-section" id="chat" aria-labelledby="chat-title">
+            <div class="rule-section-header">
+              <span class="section-index">02</span>
+              <div>
+                <h2 id="chat-title">Общение</h2>
+                <p class="section-caption">Правила распространяются на игровой чат и площадки сообщества.</p>
+              </div>
+            </div>
+            <ol class="rule-list">
+              <li>
+                <div>
+                  <strong>Не разжигайте конфликты и не преследуйте других участников.</strong>
+                  <p>Запрещены травля, дискриминационные высказывания, угрозы и намеренные провокации.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Не засоряйте чат.</strong>
+                  <p>Флуд, спам, злоупотребление капсом и многократное повторение сообщений мешают общению.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Не размещайте нежелательную рекламу и обманные ссылки.</strong>
+                  <p>Фишинг, мошенничество и выдача себя за другого игрока или администратора запрещены.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <section class="rule-section" id="gameplay" aria-labelledby="gameplay-title">
+            <div class="rule-section-header">
+              <span class="section-index">03</span>
+              <div>
+                <h2 id="gameplay-title">Честная игра</h2>
+                <p class="section-caption">Играйте без нечестных преимуществ и помех для сервера.</p>
+              </div>
+            </div>
+            <ol class="rule-list">
+              <li>
+                <div>
+                  <strong>Не используйте читы и сторонние средства для получения преимущества.</strong>
+                  <p>Запрещены модификации, скрипты и автоматизация, нарушающие честный игровой процесс.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Не злоупотребляйте ошибками игры или сервера.</strong>
+                  <p>Дюпы, обход ограничений и намеренное создание помех серверу недопустимы.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Соблюдайте правила конкретного режима.</strong>
+                  <p>PvP, строительство и взаимодействие с чужими постройками регулируются условиями режима.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <section class="rule-section" id="accounts" aria-labelledby="accounts-title">
+            <div class="rule-section-header">
+              <span class="section-index">04</span>
+              <div>
+                <h2 id="accounts-title">Аккаунты и ограничения</h2>
+                <p class="section-caption">Действия на проекте должны оставаться прозрачными.</p>
+              </div>
+            </div>
+            <ol class="rule-list">
+              <li>
+                <div>
+                  <strong>Вы отвечаете за действия, совершённые с вашего аккаунта.</strong>
+                  <p>Не передавайте другим данные, которые позволяют получить доступ к аккаунту.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Не обходите выданные ограничения.</strong>
+                  <p>Использование других аккаунтов для обхода блокировки или мута запрещено.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <nav class="rule-pagination" data-for="accounts" aria-label="Переключение категорий правил">
+            <a class="rule-pagination-prev" href="#chat">
+              <span>Предыдущая категория</span>
+              <strong>Правила сообщества</strong>
+            </a>
+            <a class="rule-pagination-next" href="#welcome" hidden>
+              <span>Следующая категория</span>
+              <strong>Добро пожаловать</strong>
+            </a>
+          </nav>
+
+          <section class="rule-section" id="moderation" aria-labelledby="moderation-title">
+            <div class="rule-section-header">
+              <span class="section-index">05</span>
+              <div>
+                <h2 id="moderation-title">Рассмотрение нарушений</h2>
+                <p class="section-caption">Меры выбираются с учётом ситуации и истории нарушений.</p>
+              </div>
+            </div>
+            <ol class="rule-list">
+              <li>
+                <div>
+                  <strong>Администрация рассматривает каждый случай отдельно.</strong>
+                  <p>В зависимости от тяжести нарушения могут применяться предупреждение, ограничение чата или блокировка.</p>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Если вы не согласны с решением, подайте обращение.</strong>
+                  <p>Кратко опишите ситуацию, укажите игровой ник и приложите материалы, если они есть.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+          <nav class="rule-pagination" data-for="moderation" aria-label="Переключение категорий правил">
+            <a class="rule-pagination-prev" href="#general">
+              <span>Предыдущая категория</span>
+              <strong>Общие правила</strong>
+            </a>
+            <a class="rule-pagination-next" href="#gameplay">
+              <span>Следующая категория</span>
+              <strong>Правила игры</strong>
+            </a>
+          </nav>
+          <p class="rules-no-results" id="rules-no-results" role="status" hidden>
+            По этому запросу правила не найдены.
+          </p>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="/#home">
+        <img src="/logo.png" alt="" />
+        <span>DooDos</span>
+      </a>
+      <div class="footer-copy">
+        <span>© 2026 DooDos. Все права защищены.</span>
+        <span class="footer-disclaimer">
+          DooDos не связан с Mojang Studios, Microsoft или Minecraft. Minecraft — товарный знак Mojang Studios.
+        </span>
+      </div>
+    </footer>
+    <script>
+      const searchInput = document.querySelector("#rules-search");
+      const ruleSections = [...document.querySelectorAll(".rule-section")];
+      const ruleLinks = [...document.querySelectorAll(".rules-nav a")];
+      const categoryLinks = [...document.querySelectorAll(".rules-category-link")];
+      const noResults = document.querySelector("#rules-no-results");
+      const welcomeSection = document.querySelector("#welcome");
+      const rulesPageHeader = document.querySelector(".rules-page-header");
+      const rulesSummary = document.querySelector(".rules-summary");
+      const welcomeLink = document.querySelector(".rules-welcome-link a");
+      const themeToggle = document.querySelector("#theme-toggle");
+
+      const savedTheme = localStorage.getItem("doodos-theme");
+      document.body.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+      themeToggle.setAttribute("aria-pressed", String(document.body.dataset.theme === "dark"));
+      themeToggle.setAttribute(
+        "aria-label",
+        document.body.dataset.theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему",
+      );
+      themeToggle.addEventListener("click", () => {
+        const nextTheme = document.body.dataset.theme === "dark" ? "light" : "dark";
+        document.body.dataset.theme = nextTheme;
+        localStorage.setItem("doodos-theme", nextTheme);
+        themeToggle.setAttribute("aria-pressed", String(nextTheme === "dark"));
+        themeToggle.setAttribute(
+          "aria-label",
+          nextTheme === "dark" ? "Включить светлую тему" : "Включить тёмную тему",
+        );
+      });
+
+      function showRulesState(hash) {
+        const isWelcome = !hash || hash === "#welcome";
+        welcomeSection.hidden = !isWelcome;
+        rulesPageHeader.hidden = isWelcome;
+        rulesSummary.hidden = isWelcome;
+        noResults.hidden = true;
+        ruleLinks.forEach((link) => { link.hidden = false; });
+        categoryLinks.forEach((link) => { link.hidden = false; });
+
+        const categoryIds = {
+          "#category-general": ["general"],
+          "#category-community": ["chat", "moderation"],
+          "#category-gameplay": ["gameplay", "accounts"],
+          "#general": ["general"],
+          "#chat": ["chat", "moderation"],
+          "#moderation": ["chat", "moderation"],
+          "#gameplay": ["gameplay", "accounts"],
+          "#accounts": ["gameplay", "accounts"],
+        };
+        const visibleIds = categoryIds[hash] || [];
+        for (const section of ruleSections) {
+          section.hidden = isWelcome || !visibleIds.includes(section.id);
+        }
+        document.querySelectorAll(".rule-pagination").forEach((pagination) => {
+          const lastId = visibleIds[visibleIds.length - 1];
+          pagination.hidden = isWelcome || pagination.dataset.for !== lastId;
+        });
+        welcomeLink.classList.toggle("is-active", isWelcome);
+        const categoryForHash = {
+          "#category-general": "#category-general",
+          "#category-community": "#category-community",
+          "#category-gameplay": "#category-gameplay",
+        }[hash];
+        categoryLinks.forEach((link) => {
+          link.classList.toggle("is-active", !isWelcome && link.hash === categoryForHash);
+        });
+      }
+
+      function navigateRules(hash) {
+        searchInput.value = "";
+        history.pushState(null, "", hash);
+        showRulesState(hash);
+        const categoryTargets = {
+          "#category-general": "#general",
+          "#category-community": "#chat",
+          "#category-gameplay": "#gameplay",
+        };
+        const target = document.querySelector(categoryTargets[hash] || hash);
+        if (hash === "#welcome" || !target) {
+          window.scrollTo({ top: 0, behavior: "instant" });
+          return;
+        }
+        const headerOffset = document.querySelector(".site-header").offsetHeight + 16;
+        const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+        window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+      }
+
+      [...ruleLinks, welcomeLink, ...document.querySelectorAll(".rule-pagination a")].forEach((link) => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          navigateRules(link.hash);
+        });
+      });
+      categoryLinks.forEach((link) => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          const group = link.closest(".rules-group");
+          const subcategories = group.querySelector(".rules-nav");
+          const collapsed = group.dataset.collapsed !== "true";
+          group.dataset.collapsed = String(collapsed);
+          subcategories.inert = collapsed;
+          link.setAttribute("aria-expanded", String(!collapsed));
+          navigateRules(link.hash);
+        });
+      });
+
+      function restoreRulesState() {
+        showRulesState(location.hash);
+        const categoryTargets = {
+          "#category-general": "#general",
+          "#category-community": "#chat",
+          "#category-gameplay": "#gameplay",
+        };
+        const targetSelector = categoryTargets[location.hash] || location.hash;
+        const target = targetSelector ? document.querySelector(targetSelector) : null;
+        if (target) {
+          const headerOffset = document.querySelector(".site-header").offsetHeight + 16;
+          window.scrollTo({
+            top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerOffset),
+            behavior: "instant",
+          });
+        } else {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
+      }
+
+      window.addEventListener("popstate", restoreRulesState);
+      window.addEventListener("hashchange", restoreRulesState);
+
+      const rulesObserver = new IntersectionObserver((entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        ruleLinks.forEach((link) => {
+          link.classList.toggle("is-active", link.hash === `#${visible.target.id}`);
+        });
+        welcomeLink.classList.toggle("is-active", visible.target.id === "welcome");
+      }, { threshold: [0.25, 0.55, 0.8] });
+
+      ruleSections.forEach((section) => rulesObserver.observe(section));
+      rulesObserver.observe(welcomeSection);
+
+      history.scrollRestoration = "manual";
+      restoreRulesState();
+
+      function filterRules() {
+        const query = searchInput.value.trim().toLocaleLowerCase("ru");
+        if (!query) {
+          showRulesState(location.hash);
+          return;
+        }
+
+        let visibleCount = 0;
+        welcomeSection.hidden = true;
+        rulesPageHeader.hidden = false;
+        rulesSummary.hidden = false;
+
+        for (const section of ruleSections) {
+          const visible = section.textContent.toLocaleLowerCase("ru").includes(query);
+          section.hidden = !visible;
+          visibleCount += Number(visible);
+        }
+
+        for (const link of ruleLinks) {
+          const section = document.querySelector(link.hash);
+          link.hidden = !section || section.hidden;
+        }
+
+        const categorySections = {
+          "#category-general": ["general"],
+          "#category-community": ["chat", "moderation"],
+          "#category-gameplay": ["gameplay", "accounts"],
+        };
+        categoryLinks.forEach((link) => {
+          link.hidden = !categorySections[link.hash].some((id) => !document.querySelector(`#${id}`).hidden);
+        });
+        document.querySelectorAll(".rule-pagination").forEach((pagination) => {
+          pagination.hidden = true;
+        });
+        noResults.hidden = visibleCount > 0;
+      }
+
+      searchInput.addEventListener("input", filterRules);
+      document.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          searchInput.focus();
+        }
+
+        if (event.key === "Escape" && document.activeElement === searchInput) {
+          searchInput.value = "";
+          filterRules();
+          searchInput.blur();
+        }
+      });
+    </script>
+  </body>
+</html>
