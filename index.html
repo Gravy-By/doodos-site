@@ -590,7 +590,7 @@
         line-height: 1.7;
       }
 
-      .product-card {
+      .products-list {\n        display: grid;\n        gap: 24px;\n      }\n\n      .product-card {
         display: grid;
         grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.15fr);
         gap: clamp(28px, 6vw, 70px);
@@ -1335,6 +1335,7 @@
             <h2 id="shop-title">Услуги</h2>
           </div>
 
+          <div class="products-list" id="products-list">
           <article class="product-card" aria-labelledby="product-title">
             <div class="product-art" aria-hidden="true">
               <img src="logo2.png" alt="" />
@@ -1353,6 +1354,7 @@
               </div>
             </div>
           </article>
+          </div>
         </div>
       </section>
 
@@ -1481,10 +1483,10 @@
       <form method="dialog">
         <button class="dialog-close" aria-label="Закрыть окно">×</button>
       </form>
-      <p class="dialog-kicker">Покупка разбана</p>
+      <p class="dialog-kicker" id="purchase-dialog-kicker">Оформление услуги</p>
       <h2 id="dialog-title">Оплата пока не подключена</h2>
       <p>
-        Эта кнопка не спишет деньги. Чтобы оформить разбан, свяжитесь с администрацией DooDos.
+        Оплата пока не подключена. Эта кнопка не спишет деньги. Для оформления свяжитесь с администрацией DooDos.
       </p>
       <form method="dialog">
         <button class="button button-primary dialog-confirm">Понятно</button>
@@ -1492,7 +1494,7 @@
     </dialog>
 
     <script>
-      const purchaseButton = document.querySelector("#purchase-button");
+      const purchaseButton = document.querySelector("#purchase-button");\n      const productsList = document.querySelector("#products-list");\n      const purchaseDialogKicker = document.querySelector("#purchase-dialog-kicker");
       const purchaseDialog = document.querySelector("#purchase-dialog");
       const offerNotice = document.querySelector("#offer-notice");
       const offerDialog = document.querySelector("#offer-dialog");
