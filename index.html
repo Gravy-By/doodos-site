@@ -949,6 +949,110 @@
         min-height: 46px;
       }
 
+      .offer-notice {
+        position: fixed;
+        z-index: 30;
+        right: 20px;
+        bottom: 20px;
+        left: 20px;
+        display: flex;
+        width: min(760px, calc(100% - 40px));
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin: 0 auto;
+        padding: 16px 18px;
+        border: 1px solid rgb(183 238 101 / 28%);
+        border-radius: 7px;
+        color: var(--text);
+        background: rgb(27 35 24 / 97%);
+        box-shadow: 0 16px 55px rgb(0 0 0 / 42%);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(18px);
+        transition: opacity 220ms ease, transform 220ms ease;
+      }
+
+      .offer-notice.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+
+      .offer-notice p {
+        margin: 0;
+        color: #dce3d2;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .offer-notice-link {
+        padding: 0;
+        border: 0;
+        color: var(--green);
+        background: transparent;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 800;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      .offer-notice-close {
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        border: 1px solid rgb(255 255 255 / 15%);
+        border-radius: 4px;
+        color: #d8dfce;
+        background: transparent;
+        cursor: pointer;
+        font-size: 19px;
+      }
+
+      .offer-dialog {
+        max-height: min(82vh, 760px);
+        overflow-y: auto;
+      }
+
+      .offer-dialog h3 {
+        margin: 22px 0 8px;
+        color: var(--green);
+        font-size: 17px;
+        letter-spacing: -0.02em;
+      }
+
+      .offer-dialog p,
+      .offer-dialog li {
+        color: #b0b8a5;
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .offer-dialog ul {
+        padding-left: 20px;
+      }
+
+      .offer-dialog .offer-updated {
+        margin-top: 20px;
+        color: #899382;
+        font-size: 11px;
+      }
+
+      @media (max-width: 560px) {
+        .offer-notice {
+          right: 12px;
+          bottom: 12px;
+          left: 12px;
+          width: calc(100% - 24px);
+          padding: 13px;
+        }
+
+        .offer-notice p {
+          font-size: 12px;
+        }
+      }
+
       .button:focus-visible,
       a:focus-visible,
       .dialog-close:focus-visible {
@@ -1306,6 +1410,77 @@
       </div>
     </footer>
 
+    <aside class="offer-notice" id="offer-notice" aria-label="Условия оферты" aria-hidden="true">
+      <p>
+        Покупая что-либо в магазине, вы соглашаетесь с
+        <button class="offer-notice-link" id="open-offer" type="button">условиями оферты</button>.
+      </p>
+      <button class="offer-notice-close" id="close-offer-notice" type="button" aria-label="Закрыть уведомление">×</button>
+    </aside>
+
+    <dialog class="purchase-dialog offer-dialog" id="offer-dialog" aria-labelledby="offer-title">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Закрыть окно">×</button>
+      </form>
+      <p class="dialog-kicker">DooDos · публичная оферта</p>
+      <h2 id="offer-title">Условия оказания услуги</h2>
+
+      <h3>1. Исполнитель и услуга</h3>
+      <p>
+        Исполнитель: Алексенко Игорь Олегович. Магазин DooDos предлагает цифровую услугу
+        снятия блокировки (разбан) аккаунта на игровом сервере DooDos.
+      </p>
+
+      <h3>2. Оформление и оплата</h3>
+      <p>
+        Стоимость услуги указывается на странице магазина до оформления заказа.
+        Покупатель обязуется оплатить выбранную услугу и предоставить данные,
+        необходимые для её выполнения, в том числе игровой ник, если он требуется.
+        Оплачивая заказ, покупатель подтверждает, что ознакомился с этими условиями.
+      </p>
+
+      <h3>3. Срок оказания услуги</h3>
+      <p>
+        Администрация DooDos обязуется выполнить разбан в течение 24 часов после
+        получения оплаты и необходимых данных для выполнения заказа. Если разбан
+        не выполнен в этот срок, покупатель может обратиться в поддержку:
+        Discord — <strong>v3nom_cpvp</strong> или <strong>gravyby</strong>,
+        электронная почта — <strong>rabochiyigor2012@gmail.com</strong>.
+      </p>
+
+      <h3>4. Правила сервера</h3>
+      <p>
+        После снятия блокировки покупатель обязан соблюдать правила сервера DooDos.
+        Если игрок повторно нарушит правила, администрация вправе применить к нему
+        предусмотренные правилами ограничения, включая мут или бан. Покупка разбана
+        не предоставляет иммунитет от будущих наказаний и не отменяет правила сервера.
+      </p>
+
+      <h3>5. Обязанности сторон</h3>
+      <ul>
+        <li>Исполнитель организует выполнение оплаченной услуги в установленный срок.</li>
+        <li>Покупатель предоставляет корректные данные, оплачивает заказ и соблюдает правила сервера.</li>
+        <li>Если возникла проблема с заказом, стороны связываются для её урегулирования через указанные контакты.</li>
+      </ul>
+
+      <h3>6. Возврат денежных средств</h3>
+      <p>
+        Вопросы возврата рассматриваются с учётом фактического состояния заказа
+        и применимого законодательства. Эти условия не ограничивают права покупателя,
+        которые предоставлены ему законом.
+      </p>
+
+      <h3>7. Контакты</h3>
+      <p>
+        По вопросам заказа и оказания услуги: Discord — <strong>v3nom_cpvp</strong>
+        или <strong>gravyby</strong>; email — <strong>rabochiyigor2012@gmail.com</strong>.
+      </p>
+      <p class="offer-updated">
+        Перед публикацией оферты необходимо проверить, что указанный исполнитель
+        действительно является продавцом и получателем оплаты.
+      </p>
+    </dialog>
+
     <dialog class="purchase-dialog" id="purchase-dialog" aria-labelledby="dialog-title">
       <form method="dialog">
         <button class="dialog-close" aria-label="Закрыть окно">×</button>
@@ -1323,6 +1498,12 @@
     <script>
       const purchaseButton = document.querySelector("#purchase-button");
       const purchaseDialog = document.querySelector("#purchase-dialog");
+      const offerNotice = document.querySelector("#offer-notice");
+      const offerDialog = document.querySelector("#offer-dialog");
+      const openOffer = document.querySelector("#open-offer");
+      const closeOfferNotice = document.querySelector("#close-offer-notice");
+      const shopSection = document.querySelector("#shop");
+      const offerNoticeDismissedKey = "doodos-offer-notice-dismissed";
       const copyAddress = document.querySelector("#copy-address");
       const copyFeedback = document.querySelector("#copy-feedback");
       const orbitStage = document.querySelector("#orbit-stage");
@@ -1835,6 +2016,44 @@
 
       purchaseButton.addEventListener("click", () => {
         purchaseDialog.showModal();
+      });
+
+      if (offerNotice && shopSection && !localStorage.getItem(offerNoticeDismissedKey)) {
+        if ("IntersectionObserver" in window) {
+          const shopOfferObserver = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+              offerNotice.classList.add("is-visible");
+              offerNotice.setAttribute("aria-hidden", "false");
+            }
+          }, { threshold: 0.12 });
+          shopOfferObserver.observe(shopSection);
+        } else {
+          const showOfferNoticeOnScroll = () => {
+            if (shopSection.getBoundingClientRect().top < window.innerHeight * 0.85) {
+              offerNotice.classList.add("is-visible");
+              offerNotice.setAttribute("aria-hidden", "false");
+              window.removeEventListener("scroll", showOfferNoticeOnScroll);
+            }
+          };
+          window.addEventListener("scroll", showOfferNoticeOnScroll, { passive: true });
+          showOfferNoticeOnScroll();
+        }
+      }
+
+      closeOfferNotice.addEventListener("click", () => {
+        offerNotice.classList.remove("is-visible");
+        offerNotice.setAttribute("aria-hidden", "true");
+        localStorage.setItem(offerNoticeDismissedKey, "1");
+      });
+
+      openOffer.addEventListener("click", () => {
+        offerDialog.showModal();
+      });
+
+      offerDialog.addEventListener("click", (event) => {
+        if (event.target === offerDialog) {
+          offerDialog.close();
+        }
       });
 
       copyAddress.addEventListener("click", async () => {
