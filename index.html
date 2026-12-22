@@ -1475,10 +1475,6 @@
         По вопросам заказа и оказания услуги: Discord — <strong>v3nom_cpvp</strong>
         или <strong>gravyby</strong>; email — <strong>rabochiyigor2012@gmail.com</strong>.
       </p>
-      <p class="offer-updated">
-        Перед публикацией оферты необходимо проверить, что указанный исполнитель
-        действительно является продавцом и получателем оплаты.
-      </p>
     </dialog>
 
     <dialog class="purchase-dialog" id="purchase-dialog" aria-labelledby="dialog-title">
@@ -1503,7 +1499,7 @@
       const openOffer = document.querySelector("#open-offer");
       const closeOfferNotice = document.querySelector("#close-offer-notice");
       const shopSection = document.querySelector("#shop");
-      const offerNoticeDismissedKey = "doodos-offer-notice-dismissed";
+      let offerNoticeDismissed = false;
       const copyAddress = document.querySelector("#copy-address");
       const copyFeedback = document.querySelector("#copy-feedback");
       const orbitStage = document.querySelector("#orbit-stage");
@@ -2018,10 +2014,10 @@
         purchaseDialog.showModal();
       });
 
-      if (offerNotice && shopSection && !localStorage.getItem(offerNoticeDismissedKey)) {
+      if (offerNotice && shopSection) {
         if ("IntersectionObserver" in window) {
           const shopOfferObserver = new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) {
+            if (entry.isIntersecting && !offerNoticeDismissed) {
               offerNotice.classList.add("is-visible");
               offerNotice.setAttribute("aria-hidden", "false");
             }
@@ -2029,7 +2025,7 @@
           shopOfferObserver.observe(shopSection);
         } else {
           const showOfferNoticeOnScroll = () => {
-            if (shopSection.getBoundingClientRect().top < window.innerHeight * 0.85) {
+            if (!offerNoticeDismissed && shopSection.getBoundingClientRect().top < window.innerHeight * 0.85) {
               offerNotice.classList.add("is-visible");
               offerNotice.setAttribute("aria-hidden", "false");
               window.removeEventListener("scroll", showOfferNoticeOnScroll);
@@ -2043,7 +2039,7 @@
       closeOfferNotice.addEventListener("click", () => {
         offerNotice.classList.remove("is-visible");
         offerNotice.setAttribute("aria-hidden", "true");
-        localStorage.setItem(offerNoticeDismissedKey, "1");
+        offerNoticeDismissed = true;
       });
 
       openOffer.addEventListener("click", () => {
