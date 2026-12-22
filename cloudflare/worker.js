@@ -148,7 +148,36 @@ export default {
       return reply({ token: await createSession(env.SESSION_SECRET) }, 200, origin);
     }
 
+    if (url.pathname === "/api/upload" && request.method === "POST") {
+      if (!await validSession(request, env.SESSION_SECRET || "")) {
+        return reply({ error: "Сессия истекла. Войди заново." }, 401, origin);
+      }
+      let body;
+      try { body = await request.json(); } catch { return reply({ error: "Некорректный JSON" }, 400, origin); }
+      const mime = String(body.mimeType || "");
+      const extensions = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
+      if (!extensions[mime] || typeof body.data !== "string" || body.data.length > 2800000) {
+        return reply({ error: "Неверный формат или размер файла. Максимум 2 МБ." }, 400, origin);
+      }
+      const cleanName = String(body.fileName || "icon").replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 80);
+      const fileName = Date.now() + "-" + cleanName.replace(/\.[^.]*$/, "") + "." + extensions[mime];
+      const path = "assets/products/" + fileName;
+      const uploadResponse = await githubRequest("/repos/" + OWNER + "/" + REPO + "/contents/" + path, env.GITHUB_TOKEN, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "Upload product icon",
+          content: body.data,
+          branch: BRANCH,
+        }),
+      });
+      if (!uploadResponse.ok) return reply({ error: "GitHub не смог загрузить изображение", details: await uploadResponse.text() }, 502, origin);
+      return reply({ ok: true, path: "/" + path }, 200, origin);
+    }
+
     if (!["GET", "PUT"].includes(request.method) || url.pathname !== "/api/products") {
+      return reply({ error: "Маршрут не найден" }, 404, origin);
+    }    if (!["GET", "PUT"].includes(request.method) || url.pathname !== "/api/products") {
       return reply({ error: "Маршрут не найден" }, 404, origin);
     }
 
