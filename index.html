@@ -590,7 +590,17 @@
         line-height: 1.7;
       }
 
-      .products-list {\n        display: grid;\n        gap: 24px;\n      }\n\n      .product-card {
+      .products-list {
+        display: grid;
+        gap: 24px;
+        margin-top: 51px;
+      }
+
+      .products-list .product-card {
+        margin-top: 0;
+      }
+
+      .product-card {
         display: grid;
         grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.15fr);
         gap: clamp(28px, 6vw, 70px);
@@ -1494,7 +1504,8 @@
     </dialog>
 
     <script>
-      const purchaseButton = document.querySelector("#purchase-button");\n      const productsList = document.querySelector("#products-list");\n      const purchaseDialogKicker = document.querySelector("#purchase-dialog-kicker");
+      const productsList = document.querySelector("#products-list");
+      const purchaseDialogKicker = document.querySelector("#purchase-dialog-kicker");
       const purchaseDialog = document.querySelector("#purchase-dialog");
       const offerNotice = document.querySelector("#offer-notice");
       const offerDialog = document.querySelector("#offer-dialog");
@@ -2012,9 +2023,75 @@
 
       void updateDiscordWidget();
 
-      purchaseButton.addEventListener("click", () => {
+      productsList.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-product-name]");
+        if (!button) return;
+        purchaseDialogKicker.textContent = button.dataset.productName;
         purchaseDialog.showModal();
       });
+
+      async function loadPublicCatalog() {
+        try {
+          const response = await fetch("/products.json", { cache: "no-cache" });
+          if (!response.ok) throw new Error("Каталог пока недоступен");
+          const products = await response.json();
+          if (!Array.isArray(products) || products.length === 0) return;
+          const fragment = document.createDocumentFragment();
+          for (const product of products) {
+            const card = document.createElement("article");
+            card.className = "product-card";
+            const art = document.createElement("div");
+            art.className = "product-art";
+            art.setAttribute("aria-hidden", "true");
+            const icon = String(product.icon || "🛍️");
+            if (/^(https?:\/\/|\/)/i.test(icon) || /\.(png|jpe?g|webp|svg|gif)(\?.*)?$/i.test(icon)) {
+              const image = document.createElement("img");
+              image.src = icon.startsWith("/") ? icon : "/" + icon;
+              image.alt = "";
+              art.append(image);
+            } else {
+              const emoji = document.createElement("span");
+              emoji.textContent = icon;
+              emoji.style.fontSize = "100px";
+              art.append(emoji);
+            }
+            const info = document.createElement("div");
+            info.className = "product-info";
+            const label = document.createElement("p");
+            label.className = "product-label";
+            label.textContent = "Услуга DooDos";
+            const title = document.createElement("h3");
+            title.textContent = product.name || "Товар";
+            const description = document.createElement("p");
+            description.className = "product-description";
+            description.textContent = product.description || "";
+            const divider = document.createElement("div");
+            divider.className = "product-divider";
+            const row = document.createElement("div");
+            row.className = "purchase-row";
+            const price = document.createElement("p");
+            price.className = "price";
+            price.textContent = String(product.price ?? 0) + " ";
+            const currency = document.createElement("span");
+            currency.textContent = "₽";
+            price.append(currency);
+            const button = document.createElement("button");
+            button.className = "button button-primary purchase-button";
+            button.type = "button";
+            button.dataset.productName = String(product.name || "Оформление услуги");
+            button.textContent = "Оформить ↗";
+            row.append(price, button);
+            info.append(label, title, description, divider, row);
+            card.append(art, info);
+            fragment.append(card);
+          }
+          productsList.replaceChildren(fragment);
+        } catch (error) {
+          console.warn("Оставляем резервный каталог на странице.", error);
+        }
+      }
+
+      void loadPublicCatalog();
 
       if (offerNotice && shopSection) {
         if ("IntersectionObserver" in window) {
