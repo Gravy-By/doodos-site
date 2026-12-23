@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11160f">
+  <title>Заказ — DooDos</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#11160f;color:#f3f4e9;font:16px system-ui,sans-serif}
+    main{width:min(560px,100%);padding:30px;border:1px solid #394333;border-radius:10px;background:#1b2318}
+    h1{margin:0 0 12px;font-size:30px}p{color:#c2cbb8;line-height:1.65}.order{padding:12px;border-radius:6px;background:#11160f;color:#b7ee65;overflow-wrap:anywhere}
+    a{display:inline-block;margin-top:14px;padding:12px 17px;border-radius:5px;background:#b7ee65;color:#172010;text-decoration:none;font-weight:800}
+    small{color:#929c87}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Возврат на DooDos</h1>
+    <p>Ты вернулся со страницы ЮKassa. Само возвращение на сайт ещё не подтверждает оплату: администрация проверит статус платежа в кабинете ЮKassa.</p>
+    <p>Номер заказа:</p>
+    <div class="order" id="order-id">Не найден</div>
+    <p>Сохрани номер заказа и игровой ник. Если оплата прошла, услуга будет обработана администрацией. По вопросам заказа можно обратиться в Discord DooDos.</p>
+    <a href="/">Вернуться в магазин</a>
+    <p><small>Не отправляй никому данные карты или секретные ключи.</small></p>
+  </main>
+  <script>
+    const id = new URLSearchParams(location.search).get("order_id");
+    document.getElementById("order-id").textContent = id && /^[0-9a-f-]{36}$/i.test(id) ? id : "Не найден";
+  </script>
+</body>
+</html>
