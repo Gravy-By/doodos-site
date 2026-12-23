@@ -1494,12 +1494,14 @@
         <button class="dialog-close" aria-label="Закрыть окно">×</button>
       </form>
       <p class="dialog-kicker" id="purchase-dialog-kicker">Оформление услуги</p>
-      <h2 id="dialog-title">Оплата пока не подключена</h2>
-      <p>
-        Оплата пока не подключена. Эта кнопка не спишет деньги. Для оформления свяжитесь с администрацией DooDos.
-      </p>
-      <form method="dialog">
-        <button class="button button-primary dialog-confirm">Понятно</button>
+      <h2 id="dialog-title">Оформление заказа</h2>
+      <p id="checkout-description">Укажи игровой ник, затем перейди к оплате на защищённой странице ЮKassa.</p>
+      <form id="checkout-form">
+        <label for="checkout-player">Игровой ник / данные для заказа</label>
+        <input id="checkout-player" name="playerName" maxlength="32" required autocomplete="off"
+          placeholder="Например, Player123">
+        <p id="checkout-error" role="status" aria-live="polite"></p>
+        <button class="button button-primary dialog-confirm" id="checkout-submit" type="submit">Перейти к оплате</button>
       </form>
     </dialog>
 
@@ -1507,6 +1509,13 @@
       const productsList = document.querySelector("#products-list");
       const purchaseDialogKicker = document.querySelector("#purchase-dialog-kicker");
       const purchaseDialog = document.querySelector("#purchase-dialog");
+      const checkoutForm = document.querySelector("#checkout-form");
+      const checkoutPlayer = document.querySelector("#checkout-player");
+      const checkoutError = document.querySelector("#checkout-error");
+      const checkoutSubmit = document.querySelector("#checkout-submit");
+      const checkoutDescription = document.querySelector("#checkout-description");
+      const PAYMENT_API = "https://doodos-admin-api.rabochiyigor2012.workers.dev";
+      let selectedProductId = "";
       const offerNotice = document.querySelector("#offer-notice");
       const offerDialog = document.querySelector("#offer-dialog");
       const openOffer = document.querySelector("#open-offer");
@@ -2024,10 +2033,41 @@
       void updateDiscordWidget();
 
       productsList.addEventListener("click", (event) => {
-        const button = event.target.closest("[data-product-name]");
+        const button = event.target.closest("[data-product-id]");
         if (!button) return;
-        purchaseDialogKicker.textContent = button.dataset.productName;
+        selectedProductId = button.dataset.productId;
+        purchaseDialogKicker.textContent = button.dataset.productName || "Оформление услуги";
+        checkoutDescription.textContent = "Укажи игровой ник или данные для заказа. Сумма будет рассчитана по цене товара в каталоге.";
+        checkoutPlayer.value = "";
+        checkoutError.textContent = "";
         purchaseDialog.showModal();
+      });
+
+      checkoutForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!selectedProductId) return;
+        checkoutSubmit.disabled = true;
+        checkoutSubmit.textContent = "Создаём платёж…";
+        checkoutError.textContent = "";
+        try {
+          const response = await fetch(PAYMENT_API + "/api/payment/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              productId: selectedProductId,
+              playerName: checkoutPlayer.value.trim()
+            })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data.confirmationUrl) {
+            throw new Error(data.error || "Не удалось создать платёж.");
+          }
+          window.location.assign(data.confirmationUrl);
+        } catch (error) {
+          checkoutError.textContent = error.message || "Ошибка соединения с сервером.";
+          checkoutSubmit.disabled = false;
+          checkoutSubmit.textContent = "Перейти к оплате";
+        }
       });
 
       async function loadPublicCatalog() {
@@ -2078,7 +2118,7 @@
             const button = document.createElement("button");
             button.className = "button button-primary purchase-button";
             button.type = "button";
-            button.dataset.productName = String(product.name || "Оформление услуги");
+            button.dataset.productName = String(product.name || "Оформление услуги");\n            button.dataset.productId = String(product.id || "");
             button.textContent = "Оформить ↗";
             row.append(price, button);
             info.append(label, title, description, divider, row);
