@@ -271,8 +271,6 @@ export default {
 
     if (!["GET", "PUT"].includes(request.method) || url.pathname !== "/api/products") {
       return reply({ error: "Маршрут не найден" }, 404, origin);
-    }    if (!["GET", "PUT"].includes(request.method) || url.pathname !== "/api/products") {
-      return reply({ error: "Маршрут не найден" }, 404, origin);
     }
 
     if (!await validSession(request, env.SESSION_SECRET || "")) {
