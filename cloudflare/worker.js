@@ -92,7 +92,39 @@ function encodeContent(value) {
   return btoa(binary);
 }
 
-function validateProducts(value) {
+
+async function getPublicProducts(env) {
+  const response = await githubRequest(
+    "/repos/" + OWNER + "/" + REPO + "/contents/" + PRODUCTS_PATH + "?ref=" + BRANCH,
+    env.GITHUB_TOKEN
+  );
+  if (!response.ok) throw new Error("Не удалось загрузить каталог");
+  const file = await response.json();
+  const binary = atob(file.content.replace(/\\n/g, ""));
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  const products = JSON.parse(new TextDecoder().decode(bytes));
+  if (!Array.isArray(products)) throw new Error("Некорректный каталог");
+  return products;
+}
+
+function yookassaAuth(env) {
+  if (!env.YOOKASSA_SHOP_ID || !env.YOOKASSA_SECRET_KEY) return null;
+  return "Basic " + btoa(env.YOOKASSA_SHOP_ID + ":" + env.YOOKASSA_SECRET_KEY);
+}
+
+async function yookassaRequest(path, env, options = {}) {
+  const authorization = yookassaAuth(env);
+  if (!authorization) throw new Error("Платёжный сервис ещё не настроен");
+  return fetch("https://api.yookassa.ru/v3" + path, {
+    ...options,
+    headers: {
+      "Authorization": authorization,
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
+}
+\nfunction validateProducts(value) {
   if (!Array.isArray(value) || value.length > 100) return null;
   const ids = new Set();
   const result = [];
@@ -173,6 +205,68 @@ export default {
       });
       if (!uploadResponse.ok) return reply({ error: "GitHub не смог загрузить изображение", details: await uploadResponse.text() }, 502, origin);
       return reply({ ok: true, path: "/" + path }, 200, origin);
+    }
+
+
+    if (url.pathname === "/api/payment/create" && request.method === "POST") {
+      if (origin !== ALLOWED_ORIGIN) return reply({ error: "Origin запрещён" }, 403, origin);
+      let body;
+      try { body = await request.json(); } catch { return reply({ error: "Некорректный JSON" }, 400, origin); }
+
+      const productId = String(body.productId || "");
+      const playerName = String(body.playerName || "").trim();
+      if (!/^[a-zA-Z0-9_-]{1,40}$/.test(productId)) {
+        return reply({ error: "Не удалось определить товар" }, 400, origin);
+      }
+      if (!playerName || playerName.length > 32 || !/^[a-zA-Zа-яА-ЯёЁ0-9_. -]+$/.test(playerName)) {
+        return reply({ error: "Укажи корректный игровой ник или данные для заказа" }, 400, origin);
+      }
+
+      let products;
+      try { products = await getPublicProducts(env); } catch {
+        return reply({ error: "Не удалось загрузить каталог товаров" }, 502, origin);
+      }
+      const product = products.find((item) => item && item.id === productId);
+      const price = Number(product?.price);
+      if (!product || !Number.isSafeInteger(price) || price <= 0) {
+        return reply({ error: "Этот товар сейчас нельзя оплатить" }, 400, origin);
+      }
+
+      const orderId = crypto.randomUUID();
+      let paymentResponse;
+      try {
+        paymentResponse = await yookassaRequest("/payments", env, {
+          method: "POST",
+          headers: { "Idempotence-Key": crypto.randomUUID() },
+          body: JSON.stringify({
+            amount: { value: price.toFixed(2), currency: "RUB" },
+            capture: true,
+            confirmation: {
+              type: "redirect",
+              return_url: "https://web.doodos.online/payment/return/?order_id=" + encodeURIComponent(orderId)
+            },
+            description: ("DooDos: " + String(product.name)).slice(0, 128),
+            metadata: {
+              order_id: orderId,
+              product_id: productId,
+              product_name: String(product.name).slice(0, 100),
+              player_name: playerName
+            }
+          })
+        });
+      } catch {
+        return reply({ error: "Не удалось связаться с ЮKassa" }, 502, origin);
+      }
+
+      const payment = await paymentResponse.json().catch(() => ({}));
+      if (!paymentResponse.ok || !payment.confirmation?.confirmation_url) {
+        return reply({ error: "ЮKassa не смогла создать платёж. Проверь настройки магазина." }, 502, origin);
+      }
+      return reply({
+        ok: true,
+        orderId,
+        confirmationUrl: payment.confirmation.confirmation_url
+      }, 200, origin);
     }
 
     if (!["GET", "PUT"].includes(request.method) || url.pathname !== "/api/products") {
