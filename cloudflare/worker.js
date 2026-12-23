@@ -124,7 +124,7 @@ async function yookassaRequest(path, env, options = {}) {
     },
   });
 }
-\nfunction validateProducts(value) {
+function validateProducts(value) {
   if (!Array.isArray(value) || value.length > 100) return null;
   const ids = new Set();
   const result = [];
