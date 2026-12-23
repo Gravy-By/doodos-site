@@ -245,7 +245,7 @@ export default {
               type: "redirect",
               return_url: "https://web.doodos.online/payment/return/?order_id=" + encodeURIComponent(orderId)
             },
-            description: ("DooDos: " + String(product.name)).slice(0, 128),
+            description: ("DooDos " + orderId + " " + String(product.name)).slice(0, 128),
             metadata: {
               order_id: orderId,
               product_id: productId,
