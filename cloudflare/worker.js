@@ -100,7 +100,7 @@ async function getPublicProducts(env) {
   );
   if (!response.ok) throw new Error("Не удалось загрузить каталог");
   const file = await response.json();
-  const binary = atob(file.content.replace(/\\n/g, ""));
+  const binary = atob(file.content.replace(/\n/g, ""));
   const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
   const products = JSON.parse(new TextDecoder().decode(bytes));
   if (!Array.isArray(products)) throw new Error("Некорректный каталог");
