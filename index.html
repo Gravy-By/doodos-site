@@ -2118,7 +2118,8 @@
             const button = document.createElement("button");
             button.className = "button button-primary purchase-button";
             button.type = "button";
-            button.dataset.productName = String(product.name || "Оформление услуги");\n            button.dataset.productId = String(product.id || "");
+            button.dataset.productName = String(product.name || "Оформление услуги");
+            button.dataset.productId = String(product.id || "");
             button.textContent = "Оформить ↗";
             row.append(price, button);
             info.append(label, title, description, divider, row);
