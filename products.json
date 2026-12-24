@@ -5,12 +5,5 @@
     "description": "Снятие блокировки аккаунта на сервере DooDos. Перед оформлением проверь свой игровой ник.",
     "price": 150,
     "icon": "/assets/products/1797953752701-Barrier.png"
-  },
-  {
-    "id": "item-d7f5feef",
-    "name": "ТЕст",
-    "description": "",
-    "price": 10,
-    "icon": "🛍️"
   }
 ]
