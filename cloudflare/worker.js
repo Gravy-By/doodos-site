@@ -135,6 +135,7 @@ async function checkMinecraftEligibility(env, playerName, condition) {
   await env.PAYMENT_EVENTS.put(key, JSON.stringify({
     id, playerName, condition, status: "pending", createdAt: new Date().toISOString()
   }), { expirationTtl: 90 });
+  await addQueueId(env, "minecraft-check-index", id);
 
   for (let attempt = 0; attempt < 24; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -157,6 +158,31 @@ async function checkMinecraftEligibility(env, playerName, condition) {
   await env.PAYMENT_EVENTS.delete(key);
   return { ok: false, unavailable: true, reason: "Игровой сервер не ответил вовремя. Попробуй позже." };
 }
+
+async function addQueueId(env, indexKey, id) {
+  const raw = await env.PAYMENT_EVENTS.get(indexKey);
+  let ids = [];
+  if (raw) {
+    try { ids = JSON.parse(raw); } catch { ids = []; }
+  }
+  if (!Array.isArray(ids)) ids = [];
+  if (!ids.includes(id)) {
+    ids.push(id);
+    await env.PAYMENT_EVENTS.put(indexKey, JSON.stringify(ids));
+  }
+}
+
+async function removeQueueId(env, indexKey, id) {
+  const raw = await env.PAYMENT_EVENTS.get(indexKey);
+  if (!raw) return;
+  let ids;
+  try { ids = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ids)) return;
+  const next = ids.filter((value) => value !== id);
+  if (next.length) await env.PAYMENT_EVENTS.put(indexKey, JSON.stringify(next));
+  else await env.PAYMENT_EVENTS.delete(indexKey);
+}
+
 function validateProducts(value) {
   if (!Array.isArray(value) || value.length > 100) return null;
   const ids = new Set();
@@ -251,30 +277,40 @@ export default {
         return reply({ error: "Unauthorized" }, 401, origin);
       }
       if (!env.PAYMENT_EVENTS) return reply({ error: "Queue storage is unavailable" }, 503, origin);
-      const checks = await env.PAYMENT_EVENTS.list({ prefix: "minecraft-check-", limit: 100 });
-      for (const key of checks.keys) {
-        const raw = await env.PAYMENT_EVENTS.get(key.name);
-        if (!raw) continue;
+      const checkIndexRaw = await env.PAYMENT_EVENTS.get("minecraft-check-index");
+      let checkIds = [];
+      try { checkIds = checkIndexRaw ? JSON.parse(checkIndexRaw) : []; } catch { checkIds = []; }
+      if (!Array.isArray(checkIds)) checkIds = [];
+      for (const id of checkIds) {
+        const raw = await env.PAYMENT_EVENTS.get("minecraft-check-" + id);
+        if (!raw) {
+          await removeQueueId(env, "minecraft-check-index", id);
+          continue;
+        }
         let check;
         try { check = JSON.parse(raw); } catch { continue; }
         if (check.status === "pending") {
           return reply({ check: { id: check.id, playerName: check.playerName, condition: check.condition } }, 200, origin);
         }
       }
-      let cursor;
-      for (let page = 0; page < 20; page += 1) {
-        const listed = await env.PAYMENT_EVENTS.list({ prefix: "minecraft-job-", limit: 100, ...(cursor ? { cursor } : {}) });
-        for (const key of listed.keys) {
-          const raw = await env.PAYMENT_EVENTS.get(key.name);
-          if (!raw) continue;
-          let job;
-          try { job = JSON.parse(raw); } catch { continue; }
-          if (job.status === "pending") {
-            return reply({ job: { id: job.id, playerName: job.playerName, commands: job.commands, condition: job.condition || "none" } }, 200, origin);
-          }
+      const jobIndexRaw = await env.PAYMENT_EVENTS.get("minecraft-job-index");
+      let jobIds = [];
+      try { jobIds = jobIndexRaw ? JSON.parse(jobIndexRaw) : []; } catch { jobIds = []; }
+      if (!Array.isArray(jobIds)) jobIds = [];
+      for (const id of jobIds) {
+        const raw = await env.PAYMENT_EVENTS.get("minecraft-job-" + id);
+        if (!raw) {
+          await removeQueueId(env, "minecraft-job-index", id);
+          continue;
         }
-        if (!listed.list_complete && listed.cursor) cursor = listed.cursor;
-        else break;
+        let job;
+        try { job = JSON.parse(raw); } catch { continue; }
+        if (job.status === "pending") {
+          return reply({ job: { id: job.id, playerName: job.playerName, commands: job.commands, condition: job.condition || "none" } }, 200, origin);
+        }
+        if (job.status === "completed" || job.status === "rejected") {
+          await removeQueueId(env, "minecraft-job-index", id);
+        }
       }
       return reply({ job: null }, 200, origin);
     }
@@ -300,6 +336,7 @@ export default {
       if (!body.eligible) check.reason = String(body.reason || "Условие покупки не выполнено.").slice(0, 300);
       check.respondedAt = new Date().toISOString();
       await env.PAYMENT_EVENTS.put(key, JSON.stringify(check), { expirationTtl: 90 });
+      await removeQueueId(env, "minecraft-check-index", id);
       return reply({ ok: true }, 200, origin);
     }
 
@@ -325,6 +362,7 @@ export default {
         if (requestedStatus === "rejected") job.failureReason = String(body.reason || "Eligibility check failed").slice(0, 300);
         await env.PAYMENT_EVENTS.put(key, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 365 });
       }
+      await removeQueueId(env, "minecraft-job-index", id);
       return reply({ ok: true, status: job.status }, 200, origin);
     }
 
@@ -390,6 +428,7 @@ export default {
         const jobKey = "minecraft-job-" + orderId;
         if (!await env.PAYMENT_EVENTS.get(jobKey)) {
           await env.PAYMENT_EVENTS.put(jobKey, JSON.stringify({ id: orderId, paymentId, playerName, productId, productName: String(product.name || "Товар").slice(0, 100), commands, condition: product.condition || "none", status: "pending", createdAt: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 365 });
+          await addQueueId(env, "minecraft-job-index", orderId);
         }
       }
       const amount = String(payment.amount?.value || "");
