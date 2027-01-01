@@ -144,8 +144,10 @@
       const old=products.find(p=>p.id===id);
       const uploadedIcon=selectedFile?await uploadIcon(selectedFile):null;
       const commandLines=$("commands").value.split(/\r?
-/).map(line=>line.trim()).filter(Boolean);\n      if(commandLines.length>10||commandLines.some(line=>line.length>200||/[\r
-]/.test(line)))throw new Error("Укажи не более 10 команд, каждая до 200 символов.");\n      const next={id,name,description:$("description").value.trim(),price:Number($("price").value),icon:uploadedIcon||old?.icon||"🛍️",commands:commandLines};
+/).map(line=>line.trim()).filter(Boolean);
+      if(commandLines.length>10||commandLines.some(line=>line.length>200||/[\r
+]/.test(line)))throw new Error("Укажи не более 10 команд, каждая до 200 символов.");
+      const next={id,name,description:$("description").value.trim(),price:Number($("price").value),icon:uploadedIcon||old?.icon||"🛍️",commands:commandLines};
       products=editingId?products.map(p=>p.id===id?next:p):[...products,next];
       await saveProducts();$("editor-panel").classList.add("hidden");
     }catch(error){products=previous;render();status("list-status",error.message,true);}
