@@ -139,7 +139,8 @@ function validateProducts(value) {
     if (!name || name.length > 80 || description.length > 500 || icon.length > 500) return null;
     if (!Number.isFinite(price) || price < 0 || price > 10000000) return null;
     ids.add(id);
-    const commands = item.commands === undefined ? [] : item.commands;\n    if (!Array.isArray(commands) || commands.length > 10 || commands.some((command) => typeof command !== "string" || !command.trim() || command.trim().length > 200 || /[\r
+    const commands = item.commands === undefined ? [] : item.commands;
+    if (!Array.isArray(commands) || commands.length > 10 || commands.some((command) => typeof command !== "string" || !command.trim() || command.trim().length > 200 || /[\r
 ]/.test(command))) return null;
     result.push({ id, name, description, price: Math.round(price), icon: icon || "🛍️", commands: commands.map((command) => command.trim()) });
   }
@@ -304,7 +305,19 @@ export default {
         return reply({ error: "Не удалось загрузить изображение товара" }, 502, origin);
       }
       const product = products.find((item) => item && item.id === productId);
-      if (!product || !Number.isSafeInteger(Number(product.price)) || Number(payment.amount?.value) !== Number(product.price)) {\n        return reply({ error: "Сумма или товар платежа не совпадает с каталогом" }, 400, origin);\n      }\n      const orderId = String(metadata.order_id || paymentId);\n      if (!/^[a-f0-9-]{36}$/i.test(orderId)) return reply({ error: "Некорректный ID заказа" }, 400, origin);\n      const commands = Array.isArray(product.commands) ? product.commands : [];\n      if (commands.length) {\n        const jobKey = "minecraft-job-" + orderId;\n        if (!await env.PAYMENT_EVENTS.get(jobKey)) {\n          await env.PAYMENT_EVENTS.put(jobKey, JSON.stringify({ id: orderId, paymentId, playerName, productId, productName: String(product.name || "Товар").slice(0, 100), commands, status: "pending", createdAt: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 365 });\n        }\n      }\n      const amount = String(payment.amount?.value || "");
+      if (!product || !Number.isSafeInteger(Number(product.price)) || Number(payment.amount?.value) !== Number(product.price)) {
+        return reply({ error: "Сумма или товар платежа не совпадает с каталогом" }, 400, origin);
+      }
+      const orderId = String(metadata.order_id || paymentId);
+      if (!/^[a-f0-9-]{36}$/i.test(orderId)) return reply({ error: "Некорректный ID заказа" }, 400, origin);
+      const commands = Array.isArray(product.commands) ? product.commands : [];
+      if (commands.length) {
+        const jobKey = "minecraft-job-" + orderId;
+        if (!await env.PAYMENT_EVENTS.get(jobKey)) {
+          await env.PAYMENT_EVENTS.put(jobKey, JSON.stringify({ id: orderId, paymentId, playerName, productId, productName: String(product.name || "Товар").slice(0, 100), commands, status: "pending", createdAt: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 365 });
+        }
+      }
+      const amount = String(payment.amount?.value || "");
       const currency = String(payment.amount?.currency || "RUB");
       const icon = String(product?.icon || "");
       let imageUrl = "";
