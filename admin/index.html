@@ -9,7 +9,7 @@
     :root{color-scheme:dark;--bg:#11160f;--panel:#20271c;--line:#394333;--text:#f3f4e9;--muted:#a7ad9c;--green:#b7ee65}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:32px 18px;background:radial-gradient(ellipse at 50% 0,#26351f,var(--bg) 60%);color:var(--text);font:15px system-ui,sans-serif}
     main{width:min(850px,100%);margin:0 auto}h1{margin:0 0 8px;font-size:34px;letter-spacing:-1.5px}h2{margin:0 0 18px;font-size:21px}.muted{color:var(--muted)}.panel{margin-top:22px;padding:24px;border:1px solid var(--line);border-radius:10px;background:#1b2318}
-    label{display:block;margin:13px 0 6px;color:#dce4d2;font-size:13px}input,textarea{width:100%;padding:12px;border:1px solid #46513e;border-radius:6px;background:#11170f;color:var(--text);font:inherit}textarea{min-height:90px;resize:vertical}
+    label{display:block;margin:13px 0 6px;color:#dce4d2;font-size:13px}input,textarea,select{width:100%;padding:12px;border:1px solid #46513e;border-radius:6px;background:#11170f;color:var(--text);font:inherit}textarea{min-height:90px;resize:vertical}
     button{padding:11px 16px;border:0;border-radius:6px;background:var(--green);color:#172010;font-weight:800;cursor:pointer}button.secondary{border:1px solid #536049;background:transparent;color:var(--text)}button.danger{border:1px solid #8b4c45;background:transparent;color:#ffaaa0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.hidden{display:none!important}
     .products-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
     .product-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:#151c13}
@@ -50,6 +50,13 @@
       <label for="name">Название</label><input id="name" maxlength="80" required>
       <label for="description">Описание</label><textarea id="description" maxlength="500"></textarea>
       <label for="price">Цена в рублях</label><input id="price" type="number" min="0" max="10000000" step="1" required>
+      <label for="condition">Проверка перед выдачей</label>
+      <select id="condition">
+        <option value="none">Не проверять</option>
+        <option value="lifestealz_eliminated">LifeStealZ — игрок исключён (0 сердец)</option>
+        <option value="gravybam_banned">GravyBAM — есть активный бан</option>
+      </select>
+      <div class="upload-hint">Проверка выполняется на сервере непосредственно перед командами. Если условие не выполнено, команды не запускаются.</div>
       <label for="commands">Команды после подтверждения оплаты</label><textarea id="commands" maxlength="2010" placeholder="unban %nickname%&#10;give %nickname% diamond 5"></textarea><div class="upload-hint">Одна консольная команда на строку. Ник покупателя подставляется вместо %nickname%. До 10 команд, каждая до 200 символов. Не добавляй начальный /.</div>
       <label for="icon-file">Иконка товара</label><input id="icon-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><div class="upload-hint">Выбери картинку с устройства. Она автоматически загрузится в GitHub. До 2 МБ.</div><div class="upload-preview" id="icon-preview"></div>
       <div class="actions"><button id="save">Сохранить</button><button class="secondary" type="button" id="cancel">Отмена</button></div>
@@ -88,7 +95,7 @@
       const name=document.createElement("div");name.className="product-name";name.textContent=product.name;
       const desc=document.createElement("div");desc.className="product-desc";desc.textContent=product.description||"";
       const price=document.createElement("div");price.className="product-price";price.textContent=product.price+" ₽";
-      const automation=document.createElement("div");automation.className="upload-hint";automation.textContent=(Array.isArray(product.commands)&&product.commands.length)?("Автовыдача: "+product.commands.length+" команд"): "Автовыдача не настроена";
+      const automation=document.createElement("div");automation.className="upload-hint";automation.textContent=(Array.isArray(product.commands)&&product.commands.length)?("Автовыдача: "+product.commands.length+" команд · проверка: "+({none:"нет",lifestealz_eliminated:"0 сердец",gravybam_banned:"активный бан"}[product.condition||"none"]||"нет")): "Автовыдача не настроена";
       const actions=document.createElement("div");actions.className="product-actions";
       const edit=document.createElement("button");edit.className="secondary";edit.textContent="Изменить";edit.onclick=()=>openEditor(product.id);
       const del=document.createElement("button");del.className="danger";del.textContent="Удалить";del.onclick=()=>removeProduct(product.id);
@@ -100,7 +107,7 @@
   function openEditor(id=null) {
     editingId=id;const item=products.find(p=>p.id===id);
     $("editor-title").textContent=item?"Изменить товар":"Новый товар";
-    $("name").value=item?.name||"";$("description").value=item?.description||"";$("price").value=item?.price??0;$("commands").value=Array.isArray(item?.commands)?item.commands.join("\n"):"";
+    $("name").value=item?.name||"";$("description").value=item?.description||"";$("price").value=item?.price??0;$("condition").value=item?.condition||"none";$("commands").value=Array.isArray(item?.commands)?item.commands.join("\n"):"";
     $("icon-file").value="";$("icon-preview").replaceChildren();
     if(item?.icon && item.icon.startsWith("/")){const img=document.createElement("img");img.src=item.icon;img.alt="Текущая иконка";$("icon-preview").append(img);}
     const hint=document.createElement("span");hint.className="upload-hint";hint.textContent=item?"Выбери новый файл, чтобы заменить иконку.":"Изображение можно не добавлять."; $("icon-preview").append(hint);
@@ -145,7 +152,7 @@
       const uploadedIcon=selectedFile?await uploadIcon(selectedFile):null;
       const commandLines=$("commands").value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
       if(commandLines.length>10||commandLines.some(line=>line.length>200||/[\r\n]/.test(line)))throw new Error("Укажи не более 10 команд, каждая до 200 символов.");
-      const next={id,name,description:$("description").value.trim(),price:Number($("price").value),icon:uploadedIcon||old?.icon||"🛍️",commands:commandLines};
+      const next={id,name,description:$("description").value.trim(),price:Number($("price").value),icon:uploadedIcon||old?.icon||"🛍️",commands:commandLines,condition:$("condition").value};
       products=editingId?products.map(p=>p.id===id?next:p):[...products,next];
       await saveProducts();$("editor-panel").classList.add("hidden");
     }catch(error){products=previous;render();status("list-status",error.message,true);}
