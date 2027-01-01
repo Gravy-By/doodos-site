@@ -8,5 +8,16 @@
     "commands": [
       "unban %nickname%"
     ]
+  },
+  {
+    "id": "item-4bae507a",
+    "name": "Второй шанс",
+    "description": "Если вы, играя на сервере, потеряли все свои сердца, то вы можете купить эту услугу и вернуть возможность заходить на сервер и получить стандартные 10 сердец",
+    "price": 100,
+    "icon": "/assets/products/1798771067543-Heart-Icon.png",
+    "commands": [
+      "revive %nickname%",
+      "lifestealz hearts set %nickname% 10"
+    ]
   }
 ]
