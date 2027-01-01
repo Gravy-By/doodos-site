@@ -1,0 +1,140 @@
+package online.doodos.bridge;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.bukkit.Bukkit;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Pattern;
+
+public final class DooDosBridge extends JavaPlugin {
+    private static final Pattern NICK = Pattern.compile("[A-Za-z0-9_]{3,16}");
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+    private final AtomicBoolean polling = new AtomicBoolean(false);
+    private final Set<String> completed = new HashSet<>();
+    private Path completedFile;
+    private String api;
+    private String secret;
+
+    @Override public void onEnable() {
+        saveDefaultConfig();
+        api = getConfig().getString("api-url", "").replaceAll("/+$", "");
+        secret = getConfig().getString("bridge-secret", "");
+        if (api.isBlank() || secret.isBlank() || secret.startsWith("PUT_")) {
+            getLogger().severe("Set api-url and bridge-secret in plugins/DooDosBridge/config.yml. Bridge disabled.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        completedFile = getDataFolder().toPath().resolve("completed-ids.txt");
+        loadCompleted();
+        long seconds = Math.max(3, getConfig().getLong("poll-interval-seconds", 5));
+        Bukkit.getScheduler().runTaskTimerAsynchronously(this, this::poll, 20L, seconds * 20L);
+        getLogger().info("DooDos payment bridge enabled.");
+    }
+
+    private synchronized void loadCompleted() {
+        try {
+            Files.createDirectories(completedFile.getParent());
+            if (Files.exists(completedFile)) completed.addAll(Files.readAllLines(completedFile));
+        } catch (IOException e) { getLogger().severe("Cannot load completed job IDs: " + e.getMessage()); }
+    }
+
+    private synchronized boolean isCompleted(String id) { return completed.contains(id); }
+
+    private synchronized void markCompleted(String id) {
+        if (!completed.add(id)) return;
+        try {
+            Files.writeString(completedFile, id + System.lineSeparator(), StandardCharsets.UTF_8,
+                    Files.exists(completedFile) ? java.nio.file.StandardOpenOption.APPEND : java.nio.file.StandardOpenOption.CREATE);
+        } catch (IOException e) { getLogger().severe("Could not persist completed job " + id + ": " + e.getMessage()); }
+    }
+
+    private HttpRequest.Builder request(String path) {
+        return HttpRequest.newBuilder(URI.create(api + path)).timeout(Duration.ofSeconds(15))
+                .header("Authorization", "Bearer " + secret).header("Accept", "application/json");
+    }
+
+    private void poll() {
+        if (!polling.compareAndSet(false, true)) return;
+        try {
+            HttpResponse<String> response = http.send(request("/api/minecraft/next").GET().build(), HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                getLogger().warning("Queue request failed: HTTP " + response.statusCode());
+                return;
+            }
+            JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
+            if (root.get("job").isJsonNull()) return;
+            JsonObject job = root.getAsJsonObject("job");
+            String id = job.get("id").getAsString();
+            String nick = job.get("playerName").getAsString();
+            if (isCompleted(id)) {
+                acknowledge(id);
+                return;
+            }
+            if (!NICK.matcher(nick).matches()) {
+                getLogger().severe("Rejected job " + id + ": invalid player nickname. It remains in the queue.");
+                return;
+            }
+            JsonArray commands = job.getAsJsonArray("commands");
+            if (commands == null || commands.isEmpty() || commands.size() > 10) {
+                getLogger().severe("Rejected job " + id + ": invalid command list.");
+                return;
+            }
+            Bukkit.getScheduler().runTask(this, () -> executeJob(id, nick, commands));
+        } catch (Exception e) {
+            getLogger().warning("Polling error: " + e.getMessage());
+        } finally {
+            polling.set(false);
+        }
+    }
+
+    private void executeJob(String id, String nick, JsonArray commands) {
+        if (isCompleted(id)) { acknowledgeAsync(id); return; }
+        try {
+            for (int i = 0; i < commands.size(); i++) {
+                String command = commands.get(i).getAsString().trim();
+                if (command.isEmpty() || command.length() > 200 || command.contains("\n") || command.contains("\r")) {
+                    throw new IllegalArgumentException("Invalid command at index " + i);
+                }
+                command = command.replace("%nickname%", nick);
+                if (command.startsWith("/")) command = command.substring(1);
+                if (command.isBlank()) throw new IllegalArgumentException("Empty command");
+                boolean accepted = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+                if (!accepted) getLogger().warning("Command returned false for job " + id + ": " + command);
+            }
+            markCompleted(id);
+            acknowledgeAsync(id);
+            getLogger().info("Executed DooDos job " + id + " for " + nick + ".");
+        } catch (Exception e) {
+            getLogger().severe("Job " + id + " failed and was NOT acknowledged. Check console before retrying: " + e.getMessage());
+        }
+    }
+
+    private void acknowledgeAsync(String id) {
+        Bukkit.getScheduler().runTaskAsynchronously(this, () -> acknowledge(id));
+    }
+
+    private void acknowledge(String id) {
+        try {
+            JsonObject body = new JsonObject();
+            body.addProperty("id", id);
+            HttpRequest req = request("/api/minecraft/ack").header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
+            HttpResponse<String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) getLogger().warning("Could not acknowledge job " + id + ": HTTP " + response.statusCode());
+        } catch (Exception e) { getLogger().warning("Acknowledgement error for " + id + ": " + e.getMessage()); }
+    }
+}
