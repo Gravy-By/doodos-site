@@ -140,7 +140,8 @@ function validateProducts(value) {
     if (!Number.isFinite(price) || price < 0 || price > 10000000) return null;
     ids.add(id);
     const commands = item.commands === undefined ? [] : item.commands;\n    if (!Array.isArray(commands) || commands.length > 10 || commands.some((command) => typeof command !== "string" || !command.trim() || command.trim().length > 200 || /[\r
-]/.test(command))) return null;\n    result.push({ id, name, description, price: Math.round(price), icon: icon || "🛍️", commands: commands.map((command) => command.trim()) });
+]/.test(command))) return null;
+    result.push({ id, name, description, price: Math.round(price), icon: icon || "🛍️", commands: commands.map((command) => command.trim()) });
   }
   return result;
 }
