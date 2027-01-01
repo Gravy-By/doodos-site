@@ -1,0 +1,3 @@
+api-url: "https://doodos-admin-api.rabochiyigor2012.workers.dev"
+bridge-secret: "PUT_THE_SAME_SECRET_AS_CLOUDFLARE_MINECRAFT_BRIDGE_SECRET_HERE"
+poll-interval-seconds: 5
