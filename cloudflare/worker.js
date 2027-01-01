@@ -319,8 +319,8 @@ export default {
       if (!/^[a-zA-Z0-9_-]{1,40}$/.test(productId)) {
         return reply({ error: "Не удалось определить товар" }, 400, origin);
       }
-      if (!playerName || playerName.length > 32 || !/^[a-zA-Zа-яА-ЯёЁ0-9_. -]+$/.test(playerName)) {
-        return reply({ error: "Укажи корректный игровой ник или данные для заказа" }, 400, origin);
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(playerName)) {
+        return reply({ error: "Ник Minecraft должен содержать 3–16 символов: только латинские буквы, цифры и _" }, 400, origin);
       }
 
       let products;
