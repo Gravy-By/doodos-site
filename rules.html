@@ -61,7 +61,6 @@
       body[data-theme="dark"] .site-header,
       body[data-theme="dark"] .rules-layout,
       body[data-theme="dark"] .rules-main,
-      body[data-theme="dark"] .rule-section,
       body[data-theme="dark"] .site-footer {
         background: var(--bg);
         color: var(--ink);
@@ -69,7 +68,7 @@
 
       body[data-theme="dark"] .rules-sidebar,
       body[data-theme="dark"] .rules-summary,
-      body[data-theme="dark"] .rule-list li,
+      body[data-theme="dark"] .rule-list > li,
       body[data-theme="dark"] .section-index,
       body[data-theme="dark"] .rules-search,
       body[data-theme="dark"] .rules-search kbd {
@@ -553,11 +552,11 @@
 
       .rule-section {
         margin: 18px 0 0;
-        padding: 0;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
+        padding: 24px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: 0 2px 10px rgb(0 0 0 / 4%);
         scroll-margin-top: 92px;
       }
 
@@ -654,6 +653,12 @@
         padding: 0;
         border: 0;
         background: transparent;
+      }
+
+      body[data-theme="dark"] .rule-section {
+        background: var(--panel);
+        border-color: var(--line);
+        box-shadow: none;
       }
 
       .rule-bullet-list,
@@ -976,7 +981,7 @@
         <div class="rules-main">
           <section class="rules-welcome" id="welcome" aria-labelledby="welcome-title">
             <p class="rules-eyebrow">DooDos / Правила</p>
-            <h1 id="welcome-title">Добро пожаловать!</h1>
+            <h1 id="welcome-title">Добро пожаловать</h1>
             <p class="rules-intro">Выберите категорию слева, чтобы посмотреть правила сервера DooDos.</p>
             <p class="rules-summary">
               Подключаясь к серверу и официальным площадкам DooDos, вы соглашаетесь соблюдать эти
@@ -1066,6 +1071,12 @@
         const match = heading.textContent.match(/^\d+\.\d+\.\s*(.*?)\s+—\s+(.*)$/);
         if (match) {
           heading.textContent = match[1];
+          const firstParagraph = item.querySelector("p");
+          const duplicateTitle = firstParagraph?.querySelector("strong");
+          if (duplicateTitle && duplicateTitle.textContent.trim().replace(/[.!?]+$/, "") === match[1].trim().replace(/[.!?]+$/, "")) {
+            duplicateTitle.remove();
+            firstParagraph.innerHTML = firstParagraph.innerHTML.replace(/^\s*[.!?]\s*/, "").trim();
+          }
           const penalty = document.createElement("div");
           penalty.className = "rule-penalty";
           penalty.textContent = "Наказание: " + match[2];
