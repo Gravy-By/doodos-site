@@ -7,7 +7,8 @@
     "icon": "/assets/products/1797953752701-Barrier.png",
     "commands": [
       "unban %nickname%"
-    ]
+    ],
+    "condition": "gravybam_banned"
   },
   {
     "id": "item-4bae507a",
@@ -18,6 +19,7 @@
     "commands": [
       "revive %nickname%",
       "lifestealz hearts set %nickname% 10"
-    ]
+    ],
+    "condition": "lifestealz_eliminated"
   }
 ]
