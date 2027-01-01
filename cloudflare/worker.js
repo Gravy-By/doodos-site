@@ -208,6 +208,107 @@ export default {
     }
 
 
+    if (url.pathname === "/api/yookassa/webhook" && request.method === "POST") {
+      if (!env.DISCORD_WEBHOOK_URL || !env.PAYMENT_EVENTS) {
+        return reply({ error: "Уведомления не настроены" }, 503, origin);
+      }
+
+      let notification;
+      try { notification = await request.json(); } catch {
+        return reply({ error: "Некорректное уведомление" }, 400, origin);
+      }
+
+      if (notification.event !== "payment.succeeded") {
+        return reply({ ok: true, ignored: true }, 200, origin);
+      }
+
+      const paymentId = String(notification.object?.id || "");
+      if (!paymentId || paymentId.length > 100) {
+        return reply({ error: "Не указан ID платежа" }, 400, origin);
+      }
+
+      const eventKey = "yookassa-payment-" + paymentId;
+      if (await env.PAYMENT_EVENTS.get(eventKey)) {
+        return reply({ ok: true, duplicate: true }, 200, origin);
+      }
+
+      let paymentResponse;
+      try {
+        paymentResponse = await yookassaRequest("/payments/" + encodeURIComponent(paymentId), env);
+      } catch {
+        return reply({ error: "Не удалось проверить платёж в ЮKassa" }, 502, origin);
+      }
+      if (!paymentResponse.ok) {
+        return reply({ error: "ЮKassa не подтвердила платёж" }, 502, origin);
+      }
+
+      const payment = await paymentResponse.json().catch(() => ({}));
+      if (payment.status !== "succeeded" || payment.paid !== true) {
+        return reply({ ok: true, ignored: true }, 200, origin);
+      }
+
+      const metadata = payment.metadata || {};
+      const playerName = String(metadata.player_name || "").slice(0, 32);
+      const productId = String(metadata.product_id || "");
+      const productName = String(metadata.product_name || "Товар").slice(0, 100);
+      if (!playerName || !productId) {
+        return reply({ error: "В платеже отсутствуют данные заказа" }, 400, origin);
+      }
+
+      let products = [];
+      try { products = await getPublicProducts(env); } catch {
+        return reply({ error: "Не удалось загрузить изображение товара" }, 502, origin);
+      }
+      const product = products.find((item) => item && item.id === productId);
+      const amount = String(payment.amount?.value || "");
+      const currency = String(payment.amount?.currency || "RUB");
+      const icon = String(product?.icon || "");
+      let imageUrl = "";
+      if (icon.startsWith("/") && !icon.startsWith("//")) {
+        imageUrl = "https://web.doodos.online" + icon;
+      } else if (/^https:\/\//i.test(icon)) {
+        try {
+          const parsedIcon = new URL(icon);
+          if (parsedIcon.protocol === "https:") imageUrl = parsedIcon.href;
+        } catch {}
+      }
+
+      const embed = {
+        color: 4257060,
+        author: {
+          name: productName,
+          ...(imageUrl ? { icon_url: imageUrl } : {})
+        },
+        description: "Никнейм: " + playerName,
+        fields: [
+          { name: "Сумма", value: amount + " " + currency, inline: true },
+          { name: "Заказ", value: String(metadata.order_id || paymentId).slice(0, 100), inline: true }
+        ],
+        ...(imageUrl ? { image: { url: imageUrl } } : {})
+      };
+
+      let discordResponse;
+      try {
+        discordResponse = await fetch(env.DISCORD_WEBHOOK_URL + (env.DISCORD_WEBHOOK_URL.includes("?") ? "&" : "?") + "wait=true", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            content: "<@&1556177067882717204> Новая покупка",
+            embeds: [embed],
+            allowed_mentions: { roles: ["1556177067882717204"] }
+          })
+        });
+      } catch {
+        return reply({ error: "Не удалось отправить уведомление в Discord" }, 502, origin);
+      }
+      if (!discordResponse.ok) {
+        return reply({ error: "Discord отклонил уведомление" }, 502, origin);
+      }
+
+      await env.PAYMENT_EVENTS.put(eventKey, "sent", { expirationTtl: 60 * 60 * 24 * 365 });
+      return reply({ ok: true }, 200, origin);
+    }
+
     if (url.pathname === "/api/payment/create" && request.method === "POST") {
       if (origin !== ALLOWED_ORIGIN) return reply({ error: "Origin запрещён" }, 403, origin);
       let body;
