@@ -7,6 +7,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -17,6 +20,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
@@ -99,7 +103,8 @@ public final class DooDosBridge extends JavaPlugin {
                 getLogger().severe("Rejected job " + id + ": invalid command list.");
                 return;
             }
-            Bukkit.getScheduler().runTask(this, () -> executeJob(id, nick, commands));
+            String condition = job.has("condition") ? job.get("condition").getAsString() : "none";
+            Bukkit.getScheduler().runTask(this, () -> executeJob(id, nick, commands, condition));
         } catch (Exception e) {
             getLogger().warning("Polling error: " + e.getMessage());
         } finally {
@@ -107,9 +112,15 @@ public final class DooDosBridge extends JavaPlugin {
         }
     }
 
-    private void executeJob(String id, String nick, JsonArray commands) {
+    private void executeJob(String id, String nick, JsonArray commands, String condition) {
         if (isCompleted(id)) { acknowledgeAsync(id); return; }
         try {
+            String rejection = checkEligibility(condition, nick);
+            if (rejection != null) {
+                getLogger().warning("Rejected DooDos job " + id + " for " + nick + ": " + rejection);
+                acknowledgeAsync(id, "rejected", rejection);
+                return;
+            }
             for (int i = 0; i < commands.size(); i++) {
                 String command = commands.get(i).getAsString().trim();
                 if (command.isEmpty() || command.length() > 200 || command.contains("\n") || command.contains("\r")) {
@@ -122,21 +133,70 @@ public final class DooDosBridge extends JavaPlugin {
                 if (!accepted) getLogger().warning("Command returned false for job " + id + ": " + command);
             }
             markCompleted(id);
-            acknowledgeAsync(id);
+            acknowledgeAsync(id, "completed", "");
             getLogger().info("Executed DooDos job " + id + " for " + nick + ".");
         } catch (Exception e) {
             getLogger().severe("Job " + id + " failed and was NOT acknowledged. Check console before retrying: " + e.getMessage());
         }
     }
 
-    private void acknowledgeAsync(String id) {
-        Bukkit.getScheduler().runTaskAsynchronously(this, () -> acknowledge(id));
+    private String checkEligibility(String condition, String nick) throws Exception {
+        if (condition == null || condition.isBlank() || condition.equals("none")) return null;
+
+        if (condition.equals("lifestealz_eliminated")) {
+            org.bukkit.plugin.Plugin lifeStealZ = Bukkit.getPluginManager().getPlugin("LifeStealZ");
+            if (lifeStealZ == null || !lifeStealZ.isEnabled()) {
+                return "LifeStealZ не найден или выключен; выдача отменена.";
+            }
+            Class<?> apiClass = Class.forName(
+                    "com.zetaplugins.lifestealz.api.LifeStealZAPIImpl", true, lifeStealZ.getClass().getClassLoader());
+            Constructor<?> constructor = null;
+            for (Constructor<?> candidate : apiClass.getConstructors()) {
+                if (candidate.getParameterCount() == 1
+                        && candidate.getParameterTypes()[0].isAssignableFrom(lifeStealZ.getClass())) {
+                    constructor = candidate;
+                    break;
+                }
+            }
+            if (constructor == null) return "Не удалось найти API LifeStealZ; выдача отменена.";
+            Object apiObject = constructor.newInstance(lifeStealZ);
+            Method isEliminated = apiClass.getMethod("isEliminated", UUID.class);
+            UUID uuid = Bukkit.getOfflinePlayer(nick).getUniqueId();
+            boolean eliminated = Boolean.TRUE.equals(isEliminated.invoke(apiObject, uuid));
+            return eliminated ? null : "Игрок не исключён LifeStealZ (у него есть сердца).";
+        }
+
+        if (condition.equals("gravybam_banned")) {
+            org.bukkit.plugin.Plugin gravyBam = Bukkit.getPluginManager().getPlugin("GravyBansAndMutes");
+            if (gravyBam == null || !gravyBam.isEnabled()) {
+                return "GravyBAM не найден или выключен; выдача отменена.";
+            }
+            Field managerField = gravyBam.getClass().getDeclaredField("punishments");
+            managerField.setAccessible(true);
+            Object manager = managerField.get(gravyBam);
+            if (manager == null) return "Хранилище GravyBAM ещё не готово; выдача отменена.";
+            ClassLoader loader = gravyBam.getClass().getClassLoader();
+            Class<?> typeClass = Class.forName("ru.gravyby.bam.Punishment$Type", true, loader);
+            @SuppressWarnings({"rawtypes", "unchecked"})
+            Object banType = Enum.valueOf((Class<? extends Enum>) typeClass.asSubclass(Enum.class), "BAN");
+            Method findByName = manager.getClass().getMethod("findByName", typeClass, String.class);
+            Object activeBan = findByName.invoke(manager, banType, nick);
+            return activeBan != null ? null : "У игрока нет активного бана в GravyBAM.";
+        }
+
+        return "Неизвестный тип проверки '" + condition + "'; выдача отменена.";
     }
 
-    private void acknowledge(String id) {
+    private void acknowledgeAsync(String id, String status, String reason) {
+        Bukkit.getScheduler().runTaskAsynchronously(this, () -> acknowledge(id, status, reason));
+    }
+
+    private void acknowledge(String id, String status, String reason) {
         try {
             JsonObject body = new JsonObject();
             body.addProperty("id", id);
+            body.addProperty("status", status);
+            if (reason != null && !reason.isBlank()) body.addProperty("reason", reason);
             HttpRequest req = request("/api/minecraft/ack").header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
             HttpResponse<String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
