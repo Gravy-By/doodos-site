@@ -553,14 +553,26 @@
 
       .rule-section {
         margin: 18px 0 0;
-        padding: 24px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #fff;
-        box-shadow: 0 1px 2px rgb(31 35 40 / 4%);
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
         scroll-margin-top: 92px;
       }
 
+      .rule-penalty {
+        margin: 14px 0 12px;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      body[data-theme="dark"] .rule-penalty {
+        color: #b7ee9b;
+      }
+
+      .rule-section-header,
       .rule-section-header[hidden] {
         display: none;
       }
@@ -985,7 +997,7 @@
             </p>
           </section>
           <header class="rules-page-header" hidden>
-            <p class="rules-eyebrow">DooDos</p>
+            <p class="rules-eyebrow">DooDos / Правила сервера</p>
             <h1 id="rules-title"></h1>
           </header>
 
@@ -1058,6 +1070,22 @@
       const themeToggle = document.querySelector("#theme-toggle");
       const allRules = [...document.querySelectorAll(".rule-list li")];
       const pagination = [...document.querySelectorAll(".rule-pagination")];
+
+      allRules.forEach(item => {
+        const heading = item.querySelector("strong");
+        const match = heading.textContent.match(/^\d+\.\d+\.\s*(.*?)\s+—\s+(.*)$/);
+        if (match) {
+          heading.textContent = match[1];
+          const penalty = document.createElement("div");
+          penalty.className = "rule-penalty";
+          penalty.textContent = match[2];
+          item.querySelector("div").insertBefore(penalty, item.querySelector("p"));
+        }
+      });
+      pagination.forEach(nav => {
+        const list = nav.parentElement.querySelector(".rule-list");
+        if (list) list.before(nav);
+      });
 
       const savedTheme = localStorage.getItem("doodos-theme");
       document.body.dataset.theme = savedTheme === "dark" ? "dark" : "light";
