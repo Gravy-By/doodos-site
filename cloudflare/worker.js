@@ -124,6 +124,39 @@ async function yookassaRequest(path, env, options = {}) {
     },
   });
 }
+
+async function checkMinecraftEligibility(env, playerName, condition) {
+  if (!condition || condition === "none") return { ok: true };
+  if (!env.PAYMENT_EVENTS || !env.MINECRAFT_BRIDGE_SECRET) {
+    return { ok: false, unavailable: true, reason: "Проверка игрового сервера сейчас недоступна." };
+  }
+  const id = crypto.randomUUID();
+  const key = "minecraft-check-" + id;
+  await env.PAYMENT_EVENTS.put(key, JSON.stringify({
+    id, playerName, condition, status: "pending", createdAt: new Date().toISOString()
+  }), { expirationTtl: 90 });
+
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const raw = await env.PAYMENT_EVENTS.get(key);
+    if (!raw) return { ok: false, unavailable: true, reason: "Сервер не ответил на проверку." };
+    let check;
+    try { check = JSON.parse(raw); } catch {
+      return { ok: false, unavailable: true, reason: "Ошибка ответа игрового сервера." };
+    }
+    if (check.status === "completed") {
+      await env.PAYMENT_EVENTS.delete(key);
+      return { ok: true };
+    }
+    if (check.status === "rejected") {
+      await env.PAYMENT_EVENTS.delete(key);
+      return { ok: false, reason: String(check.reason || "Условие покупки не выполнено.") };
+    }
+  }
+
+  await env.PAYMENT_EVENTS.delete(key);
+  return { ok: false, unavailable: true, reason: "Игровой сервер не ответил вовремя. Попробуй позже." };
+}
 function validateProducts(value) {
   if (!Array.isArray(value) || value.length > 100) return null;
   const ids = new Set();
@@ -218,6 +251,16 @@ export default {
         return reply({ error: "Unauthorized" }, 401, origin);
       }
       if (!env.PAYMENT_EVENTS) return reply({ error: "Queue storage is unavailable" }, 503, origin);
+      const checks = await env.PAYMENT_EVENTS.list({ prefix: "minecraft-check-", limit: 100 });
+      for (const key of checks.keys) {
+        const raw = await env.PAYMENT_EVENTS.get(key.name);
+        if (!raw) continue;
+        let check;
+        try { check = JSON.parse(raw); } catch { continue; }
+        if (check.status === "pending") {
+          return reply({ check: { id: check.id, playerName: check.playerName, condition: check.condition } }, 200, origin);
+        }
+      }
       let cursor;
       for (let page = 0; page < 20; page += 1) {
         const listed = await env.PAYMENT_EVENTS.list({ prefix: "minecraft-job-", limit: 100, ...(cursor ? { cursor } : {}) });
@@ -234,6 +277,30 @@ export default {
         else break;
       }
       return reply({ job: null }, 200, origin);
+    }
+
+    if (url.pathname === "/api/minecraft/check-result" && request.method === "POST") {
+      const auth = request.headers.get("Authorization") || "";
+      if (!env.MINECRAFT_BRIDGE_SECRET || auth !== "Bearer " + env.MINECRAFT_BRIDGE_SECRET) {
+        return reply({ error: "Unauthorized" }, 401, origin);
+      }
+      if (!env.PAYMENT_EVENTS) return reply({ error: "Queue storage is unavailable" }, 503, origin);
+      let body;
+      try { body = await request.json(); } catch { return reply({ error: "Invalid JSON" }, 400, origin); }
+      const id = String(body.id || "");
+      if (!/^[a-f0-9-]{36}$/i.test(id) || typeof body.eligible !== "boolean") {
+        return reply({ error: "Invalid check result" }, 400, origin);
+      }
+      const key = "minecraft-check-" + id;
+      const raw = await env.PAYMENT_EVENTS.get(key);
+      if (!raw) return reply({ error: "Check request expired" }, 404, origin);
+      let check;
+      try { check = JSON.parse(raw); } catch { return reply({ error: "Invalid check record" }, 500, origin); }
+      check.status = body.eligible ? "completed" : "rejected";
+      if (!body.eligible) check.reason = String(body.reason || "Условие покупки не выполнено.").slice(0, 300);
+      check.respondedAt = new Date().toISOString();
+      await env.PAYMENT_EVENTS.put(key, JSON.stringify(check), { expirationTtl: 90 });
+      return reply({ ok: true }, 200, origin);
     }
 
     if (url.pathname === "/api/minecraft/ack" && request.method === "POST") {
@@ -396,6 +463,11 @@ export default {
       const price = Number(product?.price);
       if (!product || !Number.isSafeInteger(price) || price <= 0) {
         return reply({ error: "Этот товар сейчас нельзя оплатить" }, 400, origin);
+      }
+
+      const eligibility = await checkMinecraftEligibility(env, playerName, product.condition || "none");
+      if (!eligibility.ok) {
+        return reply({ error: eligibility.reason || "Условие покупки не выполнено." }, eligibility.unavailable ? 503 : 409, origin);
       }
 
       const orderId = crypto.randomUUID();
