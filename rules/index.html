@@ -1068,19 +1068,33 @@
 
       allRules.forEach(item => {
         const heading = item.querySelector("strong");
-        const match = heading.textContent.match(/^\d+\.\d+\.\s*(.*?)\s+—\s+(.*)$/);
-        if (match) {
-          heading.textContent = match[1];
-          const firstParagraph = item.querySelector("p");
-          const duplicateTitle = firstParagraph?.querySelector("strong");
-          if (duplicateTitle && duplicateTitle.textContent.trim().replace(/[.!?]+$/, "") === match[1].trim().replace(/[.!?]+$/, "")) {
+        if (!heading) return;
+        // Номер удаляется у правил как с наказанием, так и без него.
+        const match = heading.textContent.trim().match(/^\d+\.\d+\.\s*(.*?)(?:\s+—\s+(.*))?$/);
+        if (!match) return;
+
+        const title = match[1].trim();
+        heading.textContent = title;
+
+        // Удаляем повтор названия правила в начале его текста.
+        const firstParagraph = item.querySelector("p");
+        if (firstParagraph) {
+          const duplicateTitle = firstParagraph.querySelector("strong");
+          if (duplicateTitle && duplicateTitle.textContent.trim().replace(/[.!?]+$/, "") === title.replace(/[.!?]+$/, "")) {
             duplicateTitle.remove();
-            firstParagraph.innerHTML = firstParagraph.innerHTML.replace(/^\s*[.!?]\s*/, "").trim();
           }
+          const plainText = firstParagraph.textContent.trim();
+          if (plainText.toLocaleLowerCase("ru").startsWith(title.toLocaleLowerCase("ru"))) {
+            firstParagraph.textContent = plainText.slice(title.length).replace(/^\s*[.!?—:–-]*\s*/, "");
+          }
+        }
+
+        // Наказание добавляется после текста и всех вложенных списков.
+        if (match[2]) {
           const penalty = document.createElement("div");
           penalty.className = "rule-penalty";
-          penalty.textContent = "Наказание: " + match[2];
-          item.querySelector("p").after(penalty);
+          penalty.textContent = "Наказание: " + match[2].trim();
+          item.querySelector("div").append(penalty);
         }
       });
       pagination.forEach(nav => {
