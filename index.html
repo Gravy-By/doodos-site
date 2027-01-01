@@ -938,7 +938,10 @@
         outline: none;
         color: #f0f5e9;
         background: #10170e;
-        font: 500 15px/1.2 inherit;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 1.2;
         letter-spacing: 0.02em;
         box-shadow: inset 0 1px 3px rgb(0 0 0 / 24%);
         transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
@@ -1564,7 +1567,7 @@
       <p class="dialog-kicker" id="purchase-dialog-kicker">Оформление услуги</p>
       <h2 id="dialog-title">Оформление заказа</h2>
       <p id="checkout-description">Укажи игровой ник, затем перейди к оплате на защищённой странице ЮKassa.</p>
-      <form id="checkout-form">
+      <form id="checkout-form" novalidate>
         <label for="checkout-player">Никнейм Minecraft Java Edition</label>
         <input id="checkout-player" name="playerName" type="text" required
           minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}"
