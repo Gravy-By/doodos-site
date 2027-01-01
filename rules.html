@@ -572,11 +572,6 @@
         color: #b7ee9b;
       }
 
-      .rule-section-header,
-      .rule-section-header[hidden] {
-        display: none;
-      }
-
       .rule-section[hidden],
       .rules-nav a[hidden],
       .rules-no-results[hidden] {
@@ -587,14 +582,6 @@
         padding: 28px 0;
         color: #57606a;
         font-size: 14px;
-      }
-
-      .rule-section-header {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: start;
-        gap: 15px;
-        margin-bottom: 16px;
       }
 
       .section-index {
@@ -619,6 +606,7 @@
 
       body[data-theme="dark"] .rule-list strong,
       body[data-theme="dark"] .rule-list p,
+      body[data-theme="dark"] .rule-bullet-list li,
       body[data-theme="dark"] .section-caption,
       body[data-theme="dark"] .rules-intro,
       body[data-theme="dark"] .rules-summary,
@@ -626,11 +614,6 @@
       body[data-theme="dark"] .rule-pagination span,
       body[data-theme="dark"] .rule-pagination strong {
         color: var(--ink);
-      }
-
-      body[data-theme="dark"] .rule-list li {
-        background: var(--panel);
-        border-color: var(--line);
       }
 
       body[data-theme="dark"] h1,
@@ -664,26 +647,30 @@
         margin: 0;
         padding: 0;
         list-style: none;
-        counter-reset: rule;
       }
 
-      .rule-list li {
-        display: grid;
-        grid-template-columns: 31px minmax(0, 1fr);
-        gap: 12px;
+      .rule-list > li {
         margin: 8px 0 0;
-        padding: 13px 14px;
-        border: 1px solid #eaeef2;
-        border-radius: 6px;
-        background: #fbfcfd;
-        counter-increment: rule;
+        padding: 0;
+        border: 0;
+        background: transparent;
       }
 
-      .rule-list li::before {
-        color: #8c959f;
-        content: counter(rule, decimal-leading-zero);
-        font-family: "Courier New", monospace;
-        font-size: 10px;
+      .rule-bullet-list,
+      .rule-bullet-list ul {
+        margin: 10px 0;
+        padding-left: 24px;
+        list-style: disc;
+      }
+
+      .rule-bullet-list li {
+        display: list-item;
+        margin: 5px 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        font-size: 12px;
         line-height: 1.7;
       }
 
@@ -1002,12 +989,19 @@
           </header>
 
           <section class="rule-section" id="gameplay" aria-labelledby="gameplay-title" hidden>
-            <div class="rule-section-header">
-              <span class="section-index">01</span>
-              <div><h2 id="gameplay-title">Игровой процесс</h2><p class="section-caption">Правила честной игры и безопасности сервера.</p></div>
-            </div>
             <ol class="rule-list">
-              <li id="rule-1-1"><div><strong>1.1. Игра с запрещёнными модификациями — бан 7 дней</strong><p>Запрещено использовать модификации: FreeCam и любые функции с камерой; Inventory Profiles Next, авто-тотемы и любые модификации с автоматической заменой предметов; модификации с функциями полёта, KillAura, X-Ray или Reach; Baritone и любые модификации с функцией бота, включая Origin’s Mod и Elytra Utilities; SeedCracker; Hall-Jump.<br><br>Если какого-то мода нет в списке, это не значит, что он разрешён. Лучше уточнить у Администрации.</p></div></li>
+              <li id="rule-1-1"><div><strong>1.1. Игра с запрещёнными модификациями — бан 7 дней</strong><p>Запрещено использовать следующие модификации:</p>
+                <ul class="rule-bullet-list">
+                  <li>FreeCam и любые функции с камерой</li>
+                  <li>Inventory Profiles Next, авто-тотемы и любые иные модификации с функцией автоматической замены предметов</li>
+                  <li>Любые модификации с функцией полёта, KillAura, X-Ray или Reach</li>
+                  <li>Baritone и любые модификации с функцией бота:
+                    <ul><li>Origin’s Mod</li><li>Elytra Utilities</li></ul>
+                  </li>
+                  <li>SeedCracker</li>
+                  <li>Hall-Jump</li>
+                </ul>
+                <p>Если какого-то мода нет в списке — это не значит, что он разрешён. Лучше уточнить у администрации.</p></div></li>
               <li id="rule-1-2"><div><strong>1.2. Игра с запрещёнными клиентами — бан 10 дней</strong><p>Список запрещённых клиентов: <strong>Списка пока нет :/</strong></p></div></li>
               <li id="rule-1-3"><div><strong>1.3. Нанесение вреда серверу — бан 4 дня</strong><p>Запрещено умышленное создание любых механизмов, построек или совершение действий, вызывающих лаги, сбои или падение сервера. К этому относится создание лаг-машин, использование дюпов, чрезмерная нагрузка на чанки без технической необходимости. Исключение: DDoS-атака на сервер (см. 1.4).</p></div></li>
               <li id="rule-1-4"><div><strong>1.4. DDoS-атака на сервер — бан навсегда без возможности получения разбана</strong><p>Атаки на доступность сервера и инфраструктуру DooDos запрещены.</p></div></li>
@@ -1023,10 +1017,6 @@
           </section>
 
           <section class="rule-section" id="chat" aria-labelledby="chat-title" hidden>
-            <div class="rule-section-header">
-              <span class="section-index">02</span>
-              <div><h2 id="chat-title">Общение и чат</h2><p class="section-caption">Правила взаимодействия между игроками и Администрацией.</p></div>
-            </div>
             <ol class="rule-list">
               <li id="rule-2-1"><div><strong>2.1. Конфиденциальность</strong><p>Запрещено распространять личную информацию других игроков (имена, фамилии, адреса, телефоны, фотографии, страницы в соцсетях и т.д.) без их явного согласия.</p></div></li>
               <li id="rule-2-2"><div><strong>2.2. Запрещённые темы</strong><p>Запрещены обсуждения острых политических и религиозных тем, разжигание межнациональной розни, пропаганда нацизма, фашизма и других деструктивных идеологий.</p></div></li>
@@ -1078,7 +1068,7 @@
           heading.textContent = match[1];
           const penalty = document.createElement("div");
           penalty.className = "rule-penalty";
-          penalty.textContent = match[2];
+          penalty.textContent = "Наказание: " + match[2];
           item.querySelector("p").after(penalty);
         }
       });
@@ -1116,8 +1106,6 @@
         ruleSections.forEach(section => {
           const containsRule = currentRule && section.contains(currentRule);
           section.hidden = !containsRule;
-          const sectionHeader = section.querySelector(".rule-section-header");
-          if (sectionHeader) sectionHeader.hidden = Boolean(containsRule);
           section.querySelectorAll(".rule-list li").forEach(item => item.hidden = item !== currentRule);
           const nav = section.querySelector(".rule-pagination");
           if (nav) nav.hidden = !containsRule;
