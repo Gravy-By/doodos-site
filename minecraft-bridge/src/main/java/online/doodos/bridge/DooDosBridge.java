@@ -22,6 +22,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 public final class DooDosBridge extends JavaPlugin {
@@ -29,6 +30,7 @@ public final class DooDosBridge extends JavaPlugin {
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final AtomicBoolean polling = new AtomicBoolean(false);
     private final Set<String> completed = new HashSet<>();
+    private final Set<String> inFlightChecks = ConcurrentHashMap.newKeySet();
     private Path completedFile;
     private String api;
     private String secret;
@@ -86,12 +88,22 @@ public final class DooDosBridge extends JavaPlugin {
                 return;
             }
             JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
-            if (root.get("job").isJsonNull()) return;
+            if (root.has("check") && !root.get("check").isJsonNull()) {
+                JsonObject check = root.getAsJsonObject("check");
+                String checkId = check.get("id").getAsString();
+                if (inFlightChecks.add(checkId)) {
+                    String checkNick = check.get("playerName").getAsString();
+                    String condition = check.get("condition").getAsString();
+                    Bukkit.getScheduler().runTask(this, () -> processEligibilityCheck(checkId, checkNick, condition));
+                }
+                return;
+            }
+            if (!root.has("job") || root.get("job").isJsonNull()) return;
             JsonObject job = root.getAsJsonObject("job");
             String id = job.get("id").getAsString();
             String nick = job.get("playerName").getAsString();
             if (isCompleted(id)) {
-                acknowledge(id);
+                acknowledge(id, "completed", "");
                 return;
             }
             if (!NICK.matcher(nick).matches()) {
@@ -112,8 +124,40 @@ public final class DooDosBridge extends JavaPlugin {
         }
     }
 
+    private void processEligibilityCheck(String id, String nick, String condition) {
+        String reason;
+        try {
+            reason = NICK.matcher(nick).matches()
+                    ? checkEligibility(condition, nick)
+                    : "Некорректный ник игрока.";
+        } catch (Exception e) {
+            reason = "Ошибка проверки: " + e.getClass().getSimpleName();
+            getLogger().warning("Eligibility check " + id + " failed: " + e.getMessage());
+        }
+        final String resultReason = reason;
+        Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
+            try {
+                JsonObject body = new JsonObject();
+                body.addProperty("id", id);
+                body.addProperty("eligible", resultReason == null);
+                if (resultReason != null) body.addProperty("reason", resultReason);
+                HttpRequest req = request("/api/minecraft/check-result")
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
+                HttpResponse<String> response = http.send(req, HttpResponse.BodyHandlers.ofString());
+                if (response.statusCode() != 200) {
+                    getLogger().warning("Could not return eligibility result " + id + ": HTTP " + response.statusCode());
+                }
+            } catch (Exception e) {
+                getLogger().warning("Could not return eligibility result " + id + ": " + e.getMessage());
+            } finally {
+                inFlightChecks.remove(id);
+            }
+        });
+    }
+
     private void executeJob(String id, String nick, JsonArray commands, String condition) {
-        if (isCompleted(id)) { acknowledgeAsync(id); return; }
+        if (isCompleted(id)) { acknowledgeAsync(id, "completed", ""); return; }
         try {
             String rejection = checkEligibility(condition, nick);
             if (rejection != null) {
