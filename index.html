@@ -905,12 +905,80 @@
 
       .purchase-dialog {
         width: min(460px, calc(100% - 32px));
-        padding: 34px;
-        border: 1px solid rgb(183 238 101 / 22%);
-        border-radius: 8px;
+        max-width: 460px;
+        box-sizing: border-box;
+        padding: clamp(22px, 5vw, 34px);
+        border: 1px solid rgb(183 238 101 / 28%);
+        border-radius: 12px;
         color: var(--text);
-        background: #1b2318;
-        box-shadow: 0 28px 90px rgb(0 0 0 / 52%);
+        background: linear-gradient(145deg, #202a1c, #151d13);
+        box-shadow: 0 28px 90px rgb(0 0 0 / 58%), 0 0 34px rgb(183 238 101 / 6%);
+      }
+
+      .purchase-dialog form#checkout-form {
+        display: grid;
+        gap: 10px;
+      }
+
+      .purchase-dialog #checkout-form label {
+        margin-top: 2px;
+        color: #dce5d2;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .purchase-dialog #checkout-player {
+        display: block;
+        width: 100%;
+        min-height: 48px;
+        box-sizing: border-box;
+        padding: 0 14px;
+        border: 1px solid rgb(183 238 101 / 25%);
+        border-radius: 7px;
+        outline: none;
+        color: #f0f5e9;
+        background: #10170e;
+        font: 500 15px/1.2 inherit;
+        letter-spacing: 0.02em;
+        box-shadow: inset 0 1px 3px rgb(0 0 0 / 24%);
+        transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+      }
+
+      .purchase-dialog #checkout-player::placeholder {
+        color: #77836d;
+      }
+
+      .purchase-dialog #checkout-player:focus {
+        border-color: var(--green);
+        background: #121b0f;
+        box-shadow: 0 0 0 3px rgb(183 238 101 / 12%);
+      }
+
+      .purchase-dialog #checkout-player[aria-invalid="true"] {
+        border-color: #e87979;
+        box-shadow: 0 0 0 3px rgb(232 121 121 / 10%);
+      }
+
+      .purchase-dialog .checkout-hint {
+        margin: 0 !important;
+        color: #87947c !important;
+        font-size: 11px !important;
+      }
+
+      .purchase-dialog #checkout-error {
+        min-height: 0;
+        margin: 0;
+        color: #f08a8a;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .purchase-dialog #checkout-error:empty {
+        display: none;
+      }
+
+      .purchase-dialog .dialog-confirm {
+        margin-top: 8px;
       }
 
       .purchase-dialog::backdrop {
@@ -1497,9 +1565,14 @@
       <h2 id="dialog-title">Оформление заказа</h2>
       <p id="checkout-description">Укажи игровой ник, затем перейди к оплате на защищённой странице ЮKassa.</p>
       <form id="checkout-form">
-        <label for="checkout-player">Игровой ник / данные для заказа</label>
-        <input id="checkout-player" name="playerName" maxlength="32" required autocomplete="off"
-          placeholder="Например, Player123">
+        <label for="checkout-player">Никнейм Minecraft Java Edition</label>
+        <input id="checkout-player" name="playerName" type="text" required
+          minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}"
+          title="От 3 до 16 символов: латинские буквы, цифры и _"
+          autocomplete="off" autocapitalize="off" spellcheck="false"
+          inputmode="latin" aria-describedby="checkout-hint checkout-error"
+          placeholder="Например, Steve_123">
+        <p class="checkout-hint" id="checkout-hint">3–16 символов: A–Z, 0–9 и _</p>
         <p id="checkout-error" role="status" aria-live="polite"></p>
         <button class="button button-primary dialog-confirm" id="checkout-submit" type="submit">Перейти к оплате</button>
       </form>
@@ -2039,13 +2112,28 @@
         purchaseDialogKicker.textContent = button.dataset.productName || "Оформление услуги";
         checkoutDescription.textContent = "Укажи игровой ник или данные для заказа. Сумма будет рассчитана по цене товара в каталоге.";
         checkoutPlayer.value = "";
+        checkoutPlayer.removeAttribute("aria-invalid");
         checkoutError.textContent = "";
         purchaseDialog.showModal();
+        requestAnimationFrame(() => checkoutPlayer.focus());
+      });
+
+      checkoutPlayer.addEventListener("input", () => {
+        checkoutPlayer.value = checkoutPlayer.value.replace(/[^A-Za-z0-9_]/g, "").slice(0, 16);
+        checkoutPlayer.removeAttribute("aria-invalid");
+        checkoutError.textContent = "";
       });
 
       checkoutForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         if (!selectedProductId) return;
+        const playerName = checkoutPlayer.value.trim();
+        if (!/^[A-Za-z0-9_]{3,16}$/.test(playerName)) {
+          checkoutPlayer.setAttribute("aria-invalid", "true");
+          checkoutError.textContent = "Ник должен содержать 3–16 символов: только латинские буквы, цифры и _.";
+          checkoutPlayer.focus();
+          return;
+        }
         checkoutSubmit.disabled = true;
         checkoutSubmit.textContent = "Создаём платёж…";
         checkoutError.textContent = "";
@@ -2055,7 +2143,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               productId: selectedProductId,
-              playerName: checkoutPlayer.value.trim()
+              playerName
             })
           });
           const data = await response.json().catch(() => ({}));
