@@ -1058,7 +1058,7 @@
       const welcomeSection = document.querySelector("#welcome");
       const rulesPageHeader = document.querySelector(".rules-page-header");
       const themeToggle = document.querySelector("#theme-toggle");
-      const allRules = [...document.querySelectorAll(".rule-list li")];
+      const allRules = [...document.querySelectorAll(".rule-list > li")];
       const pagination = [...document.querySelectorAll(".rule-pagination")];
 
       allRules.forEach(item => {
@@ -1106,7 +1106,7 @@
         ruleSections.forEach(section => {
           const containsRule = currentRule && section.contains(currentRule);
           section.hidden = !containsRule;
-          section.querySelectorAll(".rule-list li").forEach(item => item.hidden = item !== currentRule);
+          section.querySelectorAll(".rule-list > li").forEach(item => item.hidden = item !== currentRule);
           const nav = section.querySelector(".rule-pagination");
           if (nav) nav.hidden = !containsRule;
         });
@@ -1118,7 +1118,7 @@
       function updatePagination(currentRule) {
         pagination.forEach(nav => {
           const section = nav.closest(".rule-section");
-          const rules = [...section.querySelectorAll(".rule-list li")];
+          const rules = [...section.querySelectorAll(".rule-list > li")];
           const index = rules.indexOf(currentRule);
           const prev = nav.querySelector(".rule-pagination-prev");
           const next = nav.querySelector(".rule-pagination-next");
@@ -1182,9 +1182,9 @@
         rulesPageHeader.hidden = false;
         let count = 0;
         ruleSections.forEach(section => {
-          const matches = [...section.querySelectorAll(".rule-list li")].filter(item => item.textContent.toLocaleLowerCase("ru").includes(query));
+          const matches = [...section.querySelectorAll(".rule-list > li")].filter(item => item.textContent.toLocaleLowerCase("ru").includes(query));
           section.hidden = matches.length === 0;
-          section.querySelectorAll(".rule-list li").forEach(item => item.hidden = !matches.includes(item));
+          section.querySelectorAll(".rule-list > li").forEach(item => item.hidden = !matches.includes(item));
           const nav = section.querySelector(".rule-pagination");
           if (nav) nav.hidden = true;
           count += matches.length;
