@@ -217,15 +217,20 @@ export default {
         return reply({ error: "Unauthorized" }, 401, origin);
       }
       if (!env.PAYMENT_EVENTS) return reply({ error: "Queue storage is unavailable" }, 503, origin);
-      const listed = await env.PAYMENT_EVENTS.list({ prefix: "minecraft-job-", limit: 100 });
-      for (const key of listed.keys) {
-        const raw = await env.PAYMENT_EVENTS.get(key.name);
-        if (!raw) continue;
-        let job;
-        try { job = JSON.parse(raw); } catch { continue; }
-        if (job.status === "pending") {
-          return reply({ job: { id: job.id, playerName: job.playerName, commands: job.commands } }, 200, origin);
+      let cursor;
+      for (let page = 0; page < 20; page += 1) {
+        const listed = await env.PAYMENT_EVENTS.list({ prefix: "minecraft-job-", limit: 100, ...(cursor ? { cursor } : {}) });
+        for (const key of listed.keys) {
+          const raw = await env.PAYMENT_EVENTS.get(key.name);
+          if (!raw) continue;
+          let job;
+          try { job = JSON.parse(raw); } catch { continue; }
+          if (job.status === "pending") {
+            return reply({ job: { id: job.id, playerName: job.playerName, commands: job.commands } }, 200, origin);
+          }
         }
+        if (!listed.list_complete && listed.cursor) cursor = listed.cursor;
+        else break;
       }
       return reply({ job: null }, 200, origin);
     }
