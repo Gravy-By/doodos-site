@@ -8,7 +8,7 @@
       content="Правила игрового сервера DooDos и его сообщества."
     />
     <meta name="theme-color" content="#11160f" />
-    <link rel="icon" type="image/png" href="/logo2.png" />
+    <link rel="icon" type="image/png" href="logo2.png" />
     <title>Правила сервера — DooDos</title>
     <style>
       :root {
@@ -61,7 +61,6 @@
       body[data-theme="dark"] .site-header,
       body[data-theme="dark"] .rules-layout,
       body[data-theme="dark"] .rules-main,
-      body[data-theme="dark"] .rule-section,
       body[data-theme="dark"] .site-footer {
         background: var(--bg);
         color: var(--ink);
@@ -69,7 +68,7 @@
 
       body[data-theme="dark"] .rules-sidebar,
       body[data-theme="dark"] .rules-summary,
-      body[data-theme="dark"] .rule-list li,
+      body[data-theme="dark"] .rule-list > li,
       body[data-theme="dark"] .section-index,
       body[data-theme="dark"] .rules-search,
       body[data-theme="dark"] .rules-search kbd {
@@ -358,7 +357,12 @@
         color: #24292f;
         font-size: 12px;
         font-weight: 650;
+        border: 0;
         border-radius: 4px;
+        background: transparent;
+        font-family: inherit;
+        text-align: left;
+        cursor: pointer;
         transition:
           color 160ms ease,
           background 160ms ease,
@@ -380,6 +384,10 @@
         transform: rotate(-45deg);
       }
 
+      .rules-group-title.is-active { color: #24292f; background: transparent; transform: none; }
+      .rules-nav a.is-active { color: inherit; background: transparent; transform: none; }
+      .rule-list li[hidden] { display: none; }
+      .rule-pagination a[aria-disabled="true"] { opacity: .35; pointer-events: none; }
       .rules-group-title.is-active {
         color: var(--green-dark);
         background: rgb(43 122 61 / 9%);
@@ -389,7 +397,7 @@
       .rules-nav {
         display: grid;
         gap: 4px;
-        max-height: 180px;
+        max-height: 1000px;
         overflow: hidden;
         padding-left: 13px;
         opacity: 1;
@@ -498,13 +506,16 @@
       }
 
       .rule-pagination span {
-        color: #6a737d;
-        font-size: 10px;
-        text-transform: uppercase;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 750;
+        text-transform: none;
       }
 
       .rule-pagination strong {
-        font-size: 13px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 500;
       }
 
       .rule-pagination-next {
@@ -544,9 +555,20 @@
         padding: 24px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: #fff;
-        box-shadow: 0 1px 2px rgb(31 35 40 / 4%);
+        background: var(--panel);
+        box-shadow: 0 2px 10px rgb(0 0 0 / 4%);
         scroll-margin-top: 92px;
+      }
+
+      .rule-penalty {
+        margin: 14px 0 12px;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      body[data-theme="dark"] .rule-penalty {
+        color: #b7ee9b;
       }
 
       .rule-section[hidden],
@@ -559,14 +581,6 @@
         padding: 28px 0;
         color: #57606a;
         font-size: 14px;
-      }
-
-      .rule-section-header {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: start;
-        gap: 15px;
-        margin-bottom: 16px;
       }
 
       .section-index {
@@ -587,6 +601,27 @@
         border-color: rgb(183 238 101 / 18%);
         color: #b7ee65;
         background: rgb(183 238 101 / 9%);
+      }
+
+      body[data-theme="dark"] .rule-list strong,
+      body[data-theme="dark"] .rule-list p,
+      body[data-theme="dark"] .rule-bullet-list li,
+      body[data-theme="dark"] .section-caption,
+      body[data-theme="dark"] .rules-intro,
+      body[data-theme="dark"] .rules-summary,
+      body[data-theme="dark"] .rules-no-results,
+      body[data-theme="dark"] .rule-pagination span,
+      body[data-theme="dark"] .rule-pagination strong {
+        color: var(--ink);
+      }
+
+      body[data-theme="dark"] h1,
+      body[data-theme="dark"] h2,
+      body[data-theme="dark"] .rules-eyebrow,
+      body[data-theme="dark"] .section-caption,
+      body[data-theme="dark"] .rule-list strong,
+      body[data-theme="dark"] .rule-list p {
+        color: var(--ink);
       }
 
       h2 {
@@ -611,26 +646,36 @@
         margin: 0;
         padding: 0;
         list-style: none;
-        counter-reset: rule;
       }
 
-      .rule-list li {
-        display: grid;
-        grid-template-columns: 31px minmax(0, 1fr);
-        gap: 12px;
+      .rule-list > li {
         margin: 8px 0 0;
-        padding: 13px 14px;
-        border: 1px solid #eaeef2;
-        border-radius: 6px;
-        background: #fbfcfd;
-        counter-increment: rule;
+        padding: 0;
+        border: 0;
+        background: transparent;
       }
 
-      .rule-list li::before {
-        color: #8c959f;
-        content: counter(rule, decimal-leading-zero);
-        font-family: "Courier New", monospace;
-        font-size: 10px;
+      body[data-theme="dark"] .rule-section {
+        background: var(--panel);
+        border-color: var(--line);
+        box-shadow: none;
+      }
+
+      .rule-bullet-list,
+      .rule-bullet-list ul {
+        margin: 10px 0;
+        padding-left: 24px;
+        list-style: disc;
+      }
+
+      .rule-bullet-list li {
+        display: list-item;
+        margin: 5px 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        font-size: 12px;
         line-height: 1.7;
       }
 
@@ -877,8 +922,8 @@
             <path class="moon-icon" d="M20.7 15.3A8.8 8.8 0 0 1 8.7 3.3 9.5 9.5 0 1 0 20.7 15.3Z" />
           </svg>
         </button>
-        <a class="brand" href="/#home" aria-label="DooDos — главная">
-          <img src="/logo.png" alt="DooDos" />
+        <a class="brand" href="index.html#home" aria-label="DooDos — главная">
+          <img src="logo.png" alt="DooDos" />
         </a>
       </div>
       <label class="rules-search">
@@ -895,243 +940,111 @@
         <kbd>Ctrl K</kbd>
       </label>
       <nav class="header-nav" aria-label="Основная навигация">
-        <a href="/#home">Главная</a>
-        <a href="/#shop">Магазин</a>
-        <a href="/rules" aria-current="page">Правила</a>
-        <a href="/info">Информация</a>
+        <a href="index.html#home">Главная</a>
+        <a href="index.html#shop">Магазин</a>
+        <a href="rules.html" aria-current="page">Правила</a>
+        <a href="info.html">Информация</a>
       </nav>
     </header>
 
     <main id="rules-content">
       <div class="rules-layout">
         <aside class="rules-sidebar" aria-label="Навигация по правилам">
-          <div class="rules-welcome-link">
-            <a href="#welcome">Добро пожаловать!</a>
-          </div>
-          <div class="rules-group">
-            <a class="rules-group-title rules-category-link" href="#category-general" aria-expanded="true" aria-controls="general-subcategories">Общие правила</a>
-            <nav class="rules-nav" id="general-subcategories" aria-label="Общие правила">
-              <a href="#general"><span>01</span> Общие положения</a>
+          <div class="rules-welcome-link"><a href="#welcome">Добро пожаловать!</a></div>
+          <div class="rules-group" data-collapsed="false">
+            <button class="rules-group-title rules-category-toggle" type="button" aria-expanded="true" aria-controls="gameplay-subcategories">Игровой процесс</button>
+            <nav class="rules-nav" id="gameplay-subcategories" aria-label="Игровой процесс">
+              <a href="#rule-1-1"><span>1.1</span> Запрещённые модификации</a>
+              <a href="#rule-1-2"><span>1.2</span> Запрещённые клиенты</a>
+              <a href="#rule-1-3"><span>1.3</span> Вред серверу</a>
+              <a href="#rule-1-4"><span>1.4</span> DDoS-атака</a>
+              <a href="#rule-1-5"><span>1.5</span> Недопустимый контент</a>
+              <a href="#rule-1-6"><span>1.6</span> Багоюз</a>
+              <a href="#rule-1-7"><span>1.7</span> Обход блокировки</a>
+              <a href="#rule-1-8"><span>1.8</span> Торговля за реальные деньги</a>
             </nav>
           </div>
-          <div class="rules-group">
-            <a class="rules-group-title rules-category-link" href="#category-community" aria-expanded="true" aria-controls="community-subcategories">Правила сообщества</a>
-            <nav class="rules-nav" id="community-subcategories" aria-label="Правила сообщества">
-              <a href="#chat"><span>02</span> Общение</a>
-              <a href="#moderation"><span>05</span> Модерация</a>
-            </nav>
-          </div>
-          <div class="rules-group">
-            <a class="rules-group-title rules-category-link" href="#category-gameplay" aria-expanded="true" aria-controls="gameplay-subcategories">Правила игры</a>
-            <nav class="rules-nav" id="gameplay-subcategories" aria-label="Правила игры">
-              <a href="#gameplay"><span>03</span> Игровой процесс</a>
-              <a href="#accounts"><span>04</span> Аккаунты</a>
+          <div class="rules-group" data-collapsed="false">
+            <button class="rules-group-title rules-category-toggle" type="button" aria-expanded="true" aria-controls="chat-subcategories">Общение и чат</button>
+            <nav class="rules-nav" id="chat-subcategories" aria-label="Общение и чат">
+              <a href="#rule-2-1"><span>2.1</span> Конфиденциальность</a>
+              <a href="#rule-2-2"><span>2.2</span> Запрещённые темы</a>
+              <a href="#rule-2-3"><span>2.3</span> Оскорбления и токсичность</a>
+              <a href="#rule-2-4"><span>2.4</span> Флуд и спам</a>
+              <a href="#rule-2-5"><span>2.5</span> Реклама</a>
+              <a href="#rule-2-6"><span>2.6</span> Выдача себя за Администрацию</a>
+              <a href="#rule-2-7"><span>2.7</span> Провокации</a>
             </nav>
           </div>
         </aside>
 
         <div class="rules-main">
           <section class="rules-welcome" id="welcome" aria-labelledby="welcome-title">
-            <p class="rules-eyebrow">DooDos / Правила сервера</p>
-            <h1 id="welcome-title">Добро пожаловать!</h1>
-            <p class="rules-intro">
-              Выберите категорию слева, чтобы посмотреть правила сервера DooDos.
-            </p>
+            <p class="rules-eyebrow">DooDos / Правила</p>
+            <h1 id="welcome-title">Добро пожаловать</h1>
+            <p class="rules-intro">Выберите категорию слева, чтобы посмотреть правила сервера DooDos.</p>
             <p class="rules-summary">
               Подключаясь к серверу и официальным площадкам DooDos, вы соглашаетесь соблюдать эти
               правила. Незнание правил не отменяет ответственности за их нарушение.
             </p>
           </section>
-          <header class="rules-page-header">
-            <p class="rules-eyebrow">DooDos / Правила сервера</p>
-            <h1 id="rules-title">Правила сервера</h1>
-            <p class="rules-intro">
-              Общие правила игры и общения в DooDos. Они помогают сохранять комфортную и честную
-              атмосферу для всех игроков.
-            </p>
+          <header class="rules-page-header" hidden>
+            <p class="rules-eyebrow">DooDos / Правила</p>
+            <h1 id="rules-title"></h1>
           </header>
 
-          <p class="rules-summary">
-            Подключаясь к серверу и официальным площадкам DooDos, вы соглашаетесь соблюдать эти
-            правила. Незнание правил не отменяет ответственности за их нарушение.
-          </p>
+          <section class="rule-section" id="gameplay" aria-labelledby="gameplay-title" hidden>
+            <ol class="rule-list">
+              <li id="rule-1-1"><div><strong>1.1. Игра с запрещёнными модификациями — бан 7 дней</strong><p>Запрещено использовать следующие модификации:</p>
+                <ul class="rule-bullet-list">
+                  <li>FreeCam и любые функции с камерой</li>
+                  <li>Inventory Profiles Next, авто-тотемы и любые иные модификации с функцией автоматической замены предметов</li>
+                  <li>Любые модификации с функцией полёта, KillAura, X-Ray или Reach</li>
+                  <li>Baritone и любые модификации с функцией бота:
+                    <ul><li>Origin’s Mod</li><li>Elytra Utilities</li></ul>
+                  </li>
+                  <li>SeedCracker</li>
+                  <li>Hall-Jump</li>
+                </ul>
+                <p>Если какого-то мода нет в списке — это не значит, что он разрешён. Лучше уточнить у администрации.</p></div></li>
+              <li id="rule-1-2"><div><strong>1.2. Игра с запрещёнными клиентами — бан 10 дней</strong><p>Список запрещённых клиентов: <strong>Списка пока нет :/</strong></p></div></li>
+              <li id="rule-1-3"><div><strong>1.3. Нанесение вреда серверу — бан 4 дня</strong><p>Запрещено умышленное создание любых механизмов, построек или совершение действий, вызывающих лаги, сбои или падение сервера. К этому относится создание лаг-машин, использование дюпов, чрезмерная нагрузка на чанки без технической необходимости. Исключение: DDoS-атака на сервер (см. 1.4).</p></div></li>
+              <li id="rule-1-4"><div><strong>1.4. DDoS-атака на сервер — бан навсегда без возможности получения разбана</strong><p>Атаки на доступность сервера и инфраструктуру DooDos запрещены.</p></div></li>
+              <li id="rule-1-5"><div><strong>1.5. Недопустимый контент — бан x дней</strong><p>Запрещено создание построек и артов, установка скинов, использование никнеймов и названий предметов, содержащих оскорбительный, порнографический (18+) или шокирующий контент; политическую агитацию и призывы к насилию; символику, разжигающую ненависть (включая нацистскую, экстремистскую и т.п.).</p></div></li>
+              <li id="rule-1-6"><div><strong>1.6. Использование ошибок (багоюз) — бан 4 дня</strong><p>Запрещено использовать любые ошибки (баги) игры, плагинов или сервера с целью получения личной выгоды. Обнаружив баг, игрок обязан сообщить о нём Администрации.</p></div></li>
+              <li id="rule-1-7"><div><strong>1.7. Обход блокировки и мультиаккаунты — бан x дней</strong><p>Запрещено использовать альтернативные аккаунты (твинков) для обхода блокировки. Если ваш основной аккаунт заблокирован, все ваши твинки также подлежат блокировке.</p></div></li>
+              <li id="rule-1-8"><div><strong>1.8. Торговля за реальные деньги — бан x дней</strong><p>Запрещена продажа, покупка или обмен любых игровых ценностей (валюта, предметы, услуги) на реальные деньги или иные ценности вне сервера.</p></div></li>
+            </ol>
+            <nav class="rule-pagination" aria-label="Переключение между правилами">
+              <a class="rule-pagination-prev" href="#"><span>Предыдущий пункт</span><strong></strong></a>
+              <a class="rule-pagination-next" href="#"><span>Следующий пункт</span><strong></strong></a>
+            </nav>
+          </section>
 
-          <section class="rule-section" id="general" aria-labelledby="general-title">
-            <div class="rule-section-header">
-              <span class="section-index">01</span>
-              <div>
-                <h2 id="general-title">Общие положения</h2>
-                <p class="section-caption">Базовые принципы участия в проекте.</p>
-              </div>
-            </div>
+          <section class="rule-section" id="chat" aria-labelledby="chat-title" hidden>
             <ol class="rule-list">
-              <li>
-                <div>
-                  <strong>Относитесь к игрокам и команде уважительно.</strong>
-                  <p>Оскорбления, травля, угрозы и публикация чужих личных данных запрещены.</p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <strong>Следуйте указаниям администрации по соблюдению правил.</strong>
-                  <p>Спорные ситуации можно спокойно обсудить через официальные каналы связи.</p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <strong>Сообщайте об ошибках и уязвимостях.</strong>
-                  <p>Не используйте найденные баги для получения преимущества или ущерба проекту.</p>
-                </div>
-              </li>
+              <li id="rule-2-1"><div><strong>2.1. Конфиденциальность</strong><p>Запрещено распространять личную информацию других игроков (имена, фамилии, адреса, телефоны, фотографии, страницы в соцсетях и т.д.) без их явного согласия.</p></div></li>
+              <li id="rule-2-2"><div><strong>2.2. Запрещённые темы</strong><p>Запрещены обсуждения острых политических и религиозных тем, разжигание межнациональной розни, пропаганда нацизма, фашизма и других деструктивных идеологий.</p></div></li>
+              <li id="rule-2-3"><div><strong>2.3. Оскорбления и токсичное поведение</strong><p>Запрещены прямые и завуалированные оскорбления, унижение чести и достоинства, угрозы, троллинг и любые проявления токсичности в адрес игроков и Администрации. Категорически запрещены любые оскорбления или упоминания родственников.</p></div></li>
+              <li id="rule-2-4"><div><strong>2.4. Помехи общению (флуд, спам)</strong><p>Запрещены флуд (частые, однотипные сообщения), спам, злоупотребление CAPS LOCK и отправка сообщений, мешающих комфортному чтению чата. Это также относится к голосовому чату (например, использование Soundpad для трансляции громкой музыки).</p></div></li>
+              <li id="rule-2-5"><div><strong>2.5. Реклама</strong><p>Запрещена любая реклама или упоминание сторонних проектов, серверов, сайтов, Discord-каналов без предварительного согласования с Администрацией.</p></div></li>
+              <li id="rule-2-6"><div><strong>2.6. Выдача себя за Администрацию</strong><p>Запрещено выдавать себя за представителя Администрации или модераторского состава, если вы таковым не являетесь.</p></div></li>
+              <li id="rule-2-7"><div><strong>2.7. Провокации</strong><p>Запрещено намеренно провоцировать игроков или Администрацию на конфликт или нарушение правил.</p></div></li>
             </ol>
+            <nav class="rule-pagination" aria-label="Переключение между правилами">
+              <a class="rule-pagination-prev" href="#"><span>Предыдущий пункт</span><strong></strong></a>
+              <a class="rule-pagination-next" href="#"><span>Следующий пункт</span><strong></strong></a>
+            </nav>
           </section>
-          <nav class="rule-pagination" data-for="general" aria-label="Переключение категорий правил">
-            <a class="rule-pagination-prev" href="#welcome" hidden>
-              <span>Предыдущая категория</span>
-              <strong>Добро пожаловать</strong>
-            </a>
-            <a class="rule-pagination-next" href="#chat">
-              <span>Следующая категория</span>
-              <strong>Правила сообщества</strong>
-            </a>
-          </nav>
-
-          <section class="rule-section" id="chat" aria-labelledby="chat-title">
-            <div class="rule-section-header">
-              <span class="section-index">02</span>
-              <div>
-                <h2 id="chat-title">Общение</h2>
-                <p class="section-caption">Правила распространяются на игровой чат и площадки сообщества.</p>
-              </div>
-            </div>
-            <ol class="rule-list">
-              <li>
-                <div>
-                  <strong>Не разжигайте конфликты и не преследуйте других участников.</strong>
-                  <p>Запрещены травля, дискриминационные высказывания, угрозы и намеренные провокации.</p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <strong>Не засоряйте чат.</strong>
-                  <p>Флуд, спам, злоупотребление капсом и многократное повторение сообщений мешают общению.</p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <strong>Не размещайте нежелательную рекламу и обманные ссылки.</strong>
-                  <p>Фишинг, мошенничество и выдача себя за другого игрока или администратора запрещены.</p>
-                </div>
-              </li>
-            </ol>
-          </section>
-          <section class="rule-section" id="gameplay" aria-labelledby="gameplay-title">
-            <div class="rule-section-header">
-              <span class="section-index">03</span>
-              <div>
-                <h2 id="gameplay-title">Честная игра</h2>
-                <p class="section-caption">Играйте без нечестных преимуществ и помех для сервера.</p>
-              </div>
-            </div>
-            <ol class="rule-list">
-              <li>
-                <div>
-                  <strong>Не используйте читы и сторонние средства для получения преимущества.</strong>
-                  <p>Запрещены модификации, скрипты и автоматизация, нарушающие честный игровой процесс.</p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <strong>Не злоупотребляйте ошибками игры или сервера.</strong>
-                  <p>Дюпы, обход ограничений и намеренное создание помех серверу недопустимы.</p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <strong>Соблюдайте правила конкретного режима.</strong>
-                  <p>PvP, строительство и взаимодействие с чужими постройками регулируются условиями режима.</p>
-                </div>
-              </li>
-            </ol>
-          </section>
-          <section class="rule-section" id="accounts" aria-labelledby="accounts-title">
-            <div class="rule-section-header">
-              <span class="section-index">04</span>
-              <div>
-                <h2 id="accounts-title">Аккаунты и ограничения</h2>
-                <p class="section-caption">Действия на проекте должны оставаться прозрачными.</p>
-              </div>
-            </div>
-            <ol class="rule-list">
-              <li>
-                <div>
-                  <strong>Вы отвечаете за действия, совершённые с вашего аккаунта.</strong>
-                  <p>Не передавайте другим данные, которые позволяют получить доступ к аккаунту.</p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <strong>Не обходите выданные ограничения.</strong>
-                  <p>Использование других аккаунтов для обхода блокировки или мута запрещено.</p>
-                </div>
-              </li>
-            </ol>
-          </section>
-          <nav class="rule-pagination" data-for="accounts" aria-label="Переключение категорий правил">
-            <a class="rule-pagination-prev" href="#chat">
-              <span>Предыдущая категория</span>
-              <strong>Правила сообщества</strong>
-            </a>
-            <a class="rule-pagination-next" href="#welcome" hidden>
-              <span>Следующая категория</span>
-              <strong>Добро пожаловать</strong>
-            </a>
-          </nav>
-
-          <section class="rule-section" id="moderation" aria-labelledby="moderation-title">
-            <div class="rule-section-header">
-              <span class="section-index">05</span>
-              <div>
-                <h2 id="moderation-title">Рассмотрение нарушений</h2>
-                <p class="section-caption">Меры выбираются с учётом ситуации и истории нарушений.</p>
-              </div>
-            </div>
-            <ol class="rule-list">
-              <li>
-                <div>
-                  <strong>Администрация рассматривает каждый случай отдельно.</strong>
-                  <p>В зависимости от тяжести нарушения могут применяться предупреждение, ограничение чата или блокировка.</p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <strong>Если вы не согласны с решением, подайте обращение.</strong>
-                  <p>Кратко опишите ситуацию, укажите игровой ник и приложите материалы, если они есть.</p>
-                </div>
-              </li>
-            </ol>
-          </section>
-          <nav class="rule-pagination" data-for="moderation" aria-label="Переключение категорий правил">
-            <a class="rule-pagination-prev" href="#general">
-              <span>Предыдущая категория</span>
-              <strong>Общие правила</strong>
-            </a>
-            <a class="rule-pagination-next" href="#gameplay">
-              <span>Следующая категория</span>
-              <strong>Правила игры</strong>
-            </a>
-          </nav>
-          <p class="rules-no-results" id="rules-no-results" role="status" hidden>
-            По этому запросу правила не найдены.
-          </p>
+          <p class="rules-no-results" id="rules-no-results" role="status" hidden>По этому запросу правила не найдены.</p>
         </div>
       </div>
 
     </main>
 
     <footer class="site-footer">
-      <a class="footer-brand" href="/#home">
-        <img src="/logo.png" alt="" />
+      <a class="footer-brand" href="index.html#home">
+        <img src="logo.png" alt="" />
         <span>DooDos</span>
       </a>
       <div class="footer-copy">
@@ -1145,67 +1058,88 @@
       const searchInput = document.querySelector("#rules-search");
       const ruleSections = [...document.querySelectorAll(".rule-section")];
       const ruleLinks = [...document.querySelectorAll(".rules-nav a")];
-      const categoryLinks = [...document.querySelectorAll(".rules-category-link")];
+      const categoryToggles = [...document.querySelectorAll(".rules-category-toggle")];
       const noResults = document.querySelector("#rules-no-results");
       const welcomeSection = document.querySelector("#welcome");
       const rulesPageHeader = document.querySelector(".rules-page-header");
-      const rulesSummary = document.querySelector(".rules-summary");
-      const welcomeLink = document.querySelector(".rules-welcome-link a");
       const themeToggle = document.querySelector("#theme-toggle");
+      const allRules = [...document.querySelectorAll(".rule-list > li")];
+      const pagination = [...document.querySelectorAll(".rule-pagination")];
+
+      allRules.forEach(item => {
+        const heading = item.querySelector("strong");
+        const match = heading.textContent.match(/^\d+\.\d+\.\s*(.*?)\s+—\s+(.*)$/);
+        if (match) {
+          heading.textContent = match[1];
+          const firstParagraph = item.querySelector("p");
+          const duplicateTitle = firstParagraph?.querySelector("strong");
+          if (duplicateTitle && duplicateTitle.textContent.trim().replace(/[.!?]+$/, "") === match[1].trim().replace(/[.!?]+$/, "")) {
+            duplicateTitle.remove();
+            firstParagraph.innerHTML = firstParagraph.innerHTML.replace(/^\s*[.!?]\s*/, "").trim();
+          }
+          const penalty = document.createElement("div");
+          penalty.className = "rule-penalty";
+          penalty.textContent = "Наказание: " + match[2];
+          item.querySelector("p").after(penalty);
+        }
+      });
+      pagination.forEach(nav => {
+        const list = nav.parentElement.querySelector(".rule-list");
+        if (list) list.after(nav);
+      });
 
       const savedTheme = localStorage.getItem("doodos-theme");
       document.body.dataset.theme = savedTheme === "dark" ? "dark" : "light";
       themeToggle.setAttribute("aria-pressed", String(document.body.dataset.theme === "dark"));
-      themeToggle.setAttribute(
-        "aria-label",
-        document.body.dataset.theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему",
-      );
+      themeToggle.setAttribute("aria-label", document.body.dataset.theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему");
       themeToggle.addEventListener("click", () => {
         const nextTheme = document.body.dataset.theme === "dark" ? "light" : "dark";
         document.body.dataset.theme = nextTheme;
         localStorage.setItem("doodos-theme", nextTheme);
         themeToggle.setAttribute("aria-pressed", String(nextTheme === "dark"));
-        themeToggle.setAttribute(
-          "aria-label",
-          nextTheme === "dark" ? "Включить светлую тему" : "Включить тёмную тему",
-        );
+        themeToggle.setAttribute("aria-label", nextTheme === "dark" ? "Включить светлую тему" : "Включить тёмную тему");
       });
 
+      function getRuleId(hash) {
+        return hash && /^#rule-\d-\d$/.test(hash) ? hash.slice(1) : null;
+      }
+
       function showRulesState(hash) {
-        const isWelcome = !hash || hash === "#welcome";
+        const ruleId = getRuleId(hash);
+        const currentRule = ruleId ? document.getElementById(ruleId) : null;
+        const isWelcome = !ruleId;
         welcomeSection.hidden = !isWelcome;
         rulesPageHeader.hidden = isWelcome;
-        rulesSummary.hidden = isWelcome;
-        noResults.hidden = true;
-        ruleLinks.forEach((link) => { link.hidden = false; });
-        categoryLinks.forEach((link) => { link.hidden = false; });
-
-        const categoryIds = {
-          "#category-general": ["general"],
-          "#category-community": ["chat", "moderation"],
-          "#category-gameplay": ["gameplay", "accounts"],
-          "#general": ["general"],
-          "#chat": ["chat", "moderation"],
-          "#moderation": ["chat", "moderation"],
-          "#gameplay": ["gameplay", "accounts"],
-          "#accounts": ["gameplay", "accounts"],
-        };
-        const visibleIds = categoryIds[hash] || [];
-        for (const section of ruleSections) {
-          section.hidden = isWelcome || !visibleIds.includes(section.id);
+        if (currentRule) {
+          document.querySelector("#rules-title").textContent = currentRule.querySelector("strong").textContent;
         }
-        document.querySelectorAll(".rule-pagination").forEach((pagination) => {
-          const lastId = visibleIds[visibleIds.length - 1];
-          pagination.hidden = isWelcome || pagination.dataset.for !== lastId;
+        noResults.hidden = true;
+        ruleSections.forEach(section => {
+          const containsRule = currentRule && section.contains(currentRule);
+          section.hidden = !containsRule;
+          section.querySelectorAll(".rule-list > li").forEach(item => item.hidden = item !== currentRule);
+          const nav = section.querySelector(".rule-pagination");
+          if (nav) nav.hidden = !containsRule;
         });
-        welcomeLink.classList.toggle("is-active", isWelcome);
-        const categoryForHash = {
-          "#category-general": "#category-general",
-          "#category-community": "#category-community",
-          "#category-gameplay": "#category-gameplay",
-        }[hash];
-        categoryLinks.forEach((link) => {
-          link.classList.toggle("is-active", !isWelcome && link.hash === categoryForHash);
+        ruleLinks.forEach(link => link.classList.toggle("is-active", link.hash === hash));
+        document.querySelector(".rules-welcome-link a").classList.toggle("is-active", isWelcome);
+        updatePagination(currentRule);
+      }
+
+      function updatePagination(currentRule) {
+        pagination.forEach(nav => {
+          const section = nav.closest(".rule-section");
+          const rules = [...section.querySelectorAll(".rule-list > li")];
+          const index = rules.indexOf(currentRule);
+          const prev = nav.querySelector(".rule-pagination-prev");
+          const next = nav.querySelector(".rule-pagination-next");
+          [[prev, rules[index - 1], "Предыдущий пункт"], [next, rules[index + 1], "Следующий пункт"]].forEach(([link, target, label]) => {
+            link.hidden = !target;
+            if (target) {
+              link.href = "#" + target.id;
+              link.querySelector("strong").textContent = target.querySelector("strong").textContent;
+            }
+          });
         });
       }
 
@@ -1213,129 +1147,69 @@
         searchInput.value = "";
         history.pushState(null, "", hash);
         showRulesState(hash);
-        const categoryTargets = {
-          "#category-general": "#general",
-          "#category-community": "#chat",
-          "#category-gameplay": "#gameplay",
-        };
-        const target = document.querySelector(categoryTargets[hash] || hash);
-        if (hash === "#welcome" || !target) {
-          window.scrollTo({ top: 0, behavior: "instant" });
-          return;
-        }
-        const headerOffset = document.querySelector(".site-header").offsetHeight + 16;
-        const targetTop = target.getBoundingClientRect().top + window.scrollY - headerOffset;
-        window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+        const target = document.querySelector(hash);
+        if (target && !target.hidden) {
+          const offset = document.querySelector(".site-header").offsetHeight + 16;
+          window.scrollTo({top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset), behavior: "smooth"});
+        } else window.scrollTo({top: 0, behavior: "instant"});
       }
 
-      [...ruleLinks, welcomeLink, ...document.querySelectorAll(".rule-pagination a")].forEach((link) => {
-        link.addEventListener("click", (event) => {
-          event.preventDefault();
-          navigateRules(link.hash);
-        });
+      categoryToggles.forEach(toggle => toggle.addEventListener("click", () => {
+        const group = toggle.closest(".rules-group");
+        const collapsed = group.dataset.collapsed !== "true";
+        group.dataset.collapsed = String(collapsed);
+        toggle.setAttribute("aria-expanded", String(!collapsed));
+        group.querySelector(".rules-nav").inert = collapsed;
+      }));
+      ruleLinks.forEach(link => link.addEventListener("click", event => {
+        event.preventDefault();
+        navigateRules(link.hash);
+      }));
+      document.querySelector(".rules-welcome-link a").addEventListener("click", event => {
+        event.preventDefault();
+        navigateRules("#welcome");
       });
-      categoryLinks.forEach((link) => {
-        link.addEventListener("click", (event) => {
-          event.preventDefault();
-          const group = link.closest(".rules-group");
-          const subcategories = group.querySelector(".rules-nav");
-          const collapsed = group.dataset.collapsed !== "true";
-          group.dataset.collapsed = String(collapsed);
-          subcategories.inert = collapsed;
-          link.setAttribute("aria-expanded", String(!collapsed));
-          navigateRules(link.hash);
-        });
-      });
+      pagination.forEach(nav => nav.querySelectorAll("a").forEach(link => link.addEventListener("click", event => {
+        if (!link.hidden) { event.preventDefault(); navigateRules(link.hash); }
+      })));
 
       function restoreRulesState() {
         showRulesState(location.hash);
-        const categoryTargets = {
-          "#category-general": "#general",
-          "#category-community": "#chat",
-          "#category-gameplay": "#gameplay",
-        };
-        const targetSelector = categoryTargets[location.hash] || location.hash;
-        const target = targetSelector ? document.querySelector(targetSelector) : null;
+        const target = getRuleId(location.hash) ? document.getElementById(getRuleId(location.hash)) : null;
         if (target) {
-          const headerOffset = document.querySelector(".site-header").offsetHeight + 16;
-          window.scrollTo({
-            top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerOffset),
-            behavior: "instant",
-          });
-        } else {
-          window.scrollTo({ top: 0, behavior: "instant" });
-        }
+          const offset = document.querySelector(".site-header").offsetHeight + 16;
+          window.scrollTo({top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset), behavior: "instant"});
+        } else window.scrollTo({top: 0, behavior: "instant"});
       }
-
       window.addEventListener("popstate", restoreRulesState);
       window.addEventListener("hashchange", restoreRulesState);
-
-      const rulesObserver = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible) return;
-        ruleLinks.forEach((link) => {
-          link.classList.toggle("is-active", link.hash === `#${visible.target.id}`);
-        });
-        welcomeLink.classList.toggle("is-active", visible.target.id === "welcome");
-      }, { threshold: [0.25, 0.55, 0.8] });
-
-      ruleSections.forEach((section) => rulesObserver.observe(section));
-      rulesObserver.observe(welcomeSection);
-
       history.scrollRestoration = "manual";
       restoreRulesState();
 
       function filterRules() {
         const query = searchInput.value.trim().toLocaleLowerCase("ru");
-        if (!query) {
-          showRulesState(location.hash);
-          return;
-        }
-
-        let visibleCount = 0;
+        if (!query) { showRulesState(location.hash); return; }
         welcomeSection.hidden = true;
         rulesPageHeader.hidden = false;
-        rulesSummary.hidden = false;
-
-        for (const section of ruleSections) {
-          const visible = section.textContent.toLocaleLowerCase("ru").includes(query);
-          section.hidden = !visible;
-          visibleCount += Number(visible);
-        }
-
-        for (const link of ruleLinks) {
-          const section = document.querySelector(link.hash);
-          link.hidden = !section || section.hidden;
-        }
-
-        const categorySections = {
-          "#category-general": ["general"],
-          "#category-community": ["chat", "moderation"],
-          "#category-gameplay": ["gameplay", "accounts"],
-        };
-        categoryLinks.forEach((link) => {
-          link.hidden = !categorySections[link.hash].some((id) => !document.querySelector(`#${id}`).hidden);
+        let count = 0;
+        ruleSections.forEach(section => {
+          const matches = [...section.querySelectorAll(".rule-list > li")].filter(item => item.textContent.toLocaleLowerCase("ru").includes(query));
+          section.hidden = matches.length === 0;
+          section.querySelectorAll(".rule-list > li").forEach(item => item.hidden = !matches.includes(item));
+          const nav = section.querySelector(".rule-pagination");
+          if (nav) nav.hidden = true;
+          count += matches.length;
         });
-        document.querySelectorAll(".rule-pagination").forEach((pagination) => {
-          pagination.hidden = true;
+        ruleLinks.forEach(link => {
+          const item = document.querySelector(link.hash);
+          link.hidden = !item || item.hidden;
         });
-        noResults.hidden = visibleCount > 0;
+        noResults.hidden = count > 0;
       }
-
       searchInput.addEventListener("input", filterRules);
-      document.addEventListener("keydown", (event) => {
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-          event.preventDefault();
-          searchInput.focus();
-        }
-
-        if (event.key === "Escape" && document.activeElement === searchInput) {
-          searchInput.value = "";
-          filterRules();
-          searchInput.blur();
-        }
+      document.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); searchInput.focus(); }
+        if (event.key === "Escape" && document.activeElement === searchInput) { searchInput.value = ""; filterRules(); searchInput.blur(); }
       });
     </script>
   </body>
