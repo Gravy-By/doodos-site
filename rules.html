@@ -988,7 +988,7 @@
 
         <div class="rules-main">
           <section class="rules-welcome" id="welcome" aria-labelledby="welcome-title">
-            <p class="rules-eyebrow">DooDos / Правила сервера</p>
+            <p class="rules-eyebrow">DooDos / Правила</p>
             <h1 id="welcome-title">Добро пожаловать!</h1>
             <p class="rules-intro">Выберите категорию слева, чтобы посмотреть правила сервера DooDos.</p>
             <p class="rules-summary">
@@ -997,7 +997,7 @@
             </p>
           </section>
           <header class="rules-page-header" hidden>
-            <p class="rules-eyebrow">DooDos / Правила сервера</p>
+            <p class="rules-eyebrow">DooDos / Правила</p>
             <h1 id="rules-title"></h1>
           </header>
 
@@ -1079,12 +1079,12 @@
           const penalty = document.createElement("div");
           penalty.className = "rule-penalty";
           penalty.textContent = match[2];
-          item.querySelector("div").insertBefore(penalty, item.querySelector("p"));
+          item.querySelector("p").after(penalty);
         }
       });
       pagination.forEach(nav => {
         const list = nav.parentElement.querySelector(".rule-list");
-        if (list) list.before(nav);
+        if (list) list.after(nav);
       });
 
       const savedTheme = localStorage.getItem("doodos-theme");
