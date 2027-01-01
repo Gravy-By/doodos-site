@@ -6,15 +6,5 @@
     "price": 150,
     "icon": "/assets/products/1797953752701-Barrier.png",
     "commands": []
-  },
-  {
-    "id": "item-29f98f9f",
-    "name": "Тест",
-    "description": "",
-    "price": 1,
-    "icon": "🛍️",
-    "commands": [
-      "say test"
-    ]
   }
 ]
