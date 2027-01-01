@@ -507,13 +507,16 @@
       }
 
       .rule-pagination span {
-        color: #6a737d;
-        font-size: 10px;
-        text-transform: uppercase;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 750;
+        text-transform: none;
       }
 
       .rule-pagination strong {
-        font-size: 13px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 500;
       }
 
       .rule-pagination-next {
@@ -558,6 +561,10 @@
         scroll-margin-top: 92px;
       }
 
+      .rule-section-header[hidden] {
+        display: none;
+      }
+
       .rule-section[hidden],
       .rules-nav a[hidden],
       .rules-no-results[hidden] {
@@ -596,6 +603,31 @@
         border-color: rgb(183 238 101 / 18%);
         color: #b7ee65;
         background: rgb(183 238 101 / 9%);
+      }
+
+      body[data-theme="dark"] .rule-list strong,
+      body[data-theme="dark"] .rule-list p,
+      body[data-theme="dark"] .section-caption,
+      body[data-theme="dark"] .rules-intro,
+      body[data-theme="dark"] .rules-summary,
+      body[data-theme="dark"] .rules-no-results,
+      body[data-theme="dark"] .rule-pagination span,
+      body[data-theme="dark"] .rule-pagination strong {
+        color: var(--ink);
+      }
+
+      body[data-theme="dark"] .rule-list li {
+        background: var(--panel);
+        border-color: var(--line);
+      }
+
+      body[data-theme="dark"] h1,
+      body[data-theme="dark"] h2,
+      body[data-theme="dark"] .rules-eyebrow,
+      body[data-theme="dark"] .section-caption,
+      body[data-theme="dark"] .rule-list strong,
+      body[data-theme="dark"] .rule-list p {
+        color: var(--ink);
       }
 
       h2 {
@@ -944,7 +976,7 @@
 
         <div class="rules-main">
           <section class="rules-welcome" id="welcome" aria-labelledby="welcome-title">
-            <p class="rules-eyebrow">DooDos / Правила сервера</p>
+            <p class="rules-eyebrow">DooDos</p>
             <h1 id="welcome-title">Добро пожаловать!</h1>
             <p class="rules-intro">Выберите категорию слева, чтобы посмотреть правила сервера DooDos.</p>
             <p class="rules-summary">
@@ -953,9 +985,8 @@
             </p>
           </section>
           <header class="rules-page-header" hidden>
-            <p class="rules-eyebrow">DooDos / Правила сервера</p>
-            <h1 id="rules-title">Правила сервера</h1>
-            <p class="rules-intro">Правила игрового процесса, общения и чата на сервере DooDos.</p>
+            <p class="rules-eyebrow">DooDos</p>
+            <h1 id="rules-title"></h1>
           </header>
 
           <section class="rule-section" id="gameplay" aria-labelledby="gameplay-title" hidden>
@@ -1050,10 +1081,15 @@
         const isWelcome = !ruleId;
         welcomeSection.hidden = !isWelcome;
         rulesPageHeader.hidden = isWelcome;
+        if (currentRule) {
+          document.querySelector("#rules-title").textContent = currentRule.querySelector("strong").textContent;
+        }
         noResults.hidden = true;
         ruleSections.forEach(section => {
           const containsRule = currentRule && section.contains(currentRule);
           section.hidden = !containsRule;
+          const sectionHeader = section.querySelector(".rule-section-header");
+          if (sectionHeader) sectionHeader.hidden = Boolean(containsRule);
           section.querySelectorAll(".rule-list li").forEach(item => item.hidden = item !== currentRule);
           const nav = section.querySelector(".rule-pagination");
           if (nav) nav.hidden = !containsRule;
