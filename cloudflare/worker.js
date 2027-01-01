@@ -139,7 +139,7 @@ function validateProducts(value) {
     if (!name || name.length > 80 || description.length > 500 || icon.length > 500) return null;
     if (!Number.isFinite(price) || price < 0 || price > 10000000) return null;
     ids.add(id);
-    result.push({ id, name, description, price: Math.round(price), icon: icon || "🛍️" });
+    const commands = item.commands === undefined ? [] : item.commands;\n    if (!Array.isArray(commands) || commands.length > 10 || commands.some((command) => typeof command !== "string" || !command.trim() || command.trim().length > 200 || /[\\r\\n]/.test(command))) return null;\n    result.push({ id, name, description, price: Math.round(price), icon: icon || "🛍️", commands: commands.map((command) => command.trim()) });
   }
   return result;
 }
@@ -208,6 +208,48 @@ export default {
     }
 
 
+    if (url.pathname === "/api/minecraft/next" && request.method === "GET") {
+      const auth = request.headers.get("Authorization") || "";
+      if (!env.MINECRAFT_BRIDGE_SECRET || auth !== "Bearer " + env.MINECRAFT_BRIDGE_SECRET) {
+        return reply({ error: "Unauthorized" }, 401, origin);
+      }
+      if (!env.PAYMENT_EVENTS) return reply({ error: "Queue storage is unavailable" }, 503, origin);
+      const listed = await env.PAYMENT_EVENTS.list({ prefix: "minecraft-job-", limit: 100 });
+      for (const key of listed.keys) {
+        const raw = await env.PAYMENT_EVENTS.get(key.name);
+        if (!raw) continue;
+        let job;
+        try { job = JSON.parse(raw); } catch { continue; }
+        if (job.status === "pending") {
+          return reply({ job: { id: job.id, playerName: job.playerName, commands: job.commands } }, 200, origin);
+        }
+      }
+      return reply({ job: null }, 200, origin);
+    }
+
+    if (url.pathname === "/api/minecraft/ack" && request.method === "POST") {
+      const auth = request.headers.get("Authorization") || "";
+      if (!env.MINECRAFT_BRIDGE_SECRET || auth !== "Bearer " + env.MINECRAFT_BRIDGE_SECRET) {
+        return reply({ error: "Unauthorized" }, 401, origin);
+      }
+      if (!env.PAYMENT_EVENTS) return reply({ error: "Queue storage is unavailable" }, 503, origin);
+      let body;
+      try { body = await request.json(); } catch { return reply({ error: "Invalid JSON" }, 400, origin); }
+      const id = String(body.id || "");
+      if (!/^[a-f0-9-]{36}$/i.test(id)) return reply({ error: "Invalid job ID" }, 400, origin);
+      const key = "minecraft-job-" + id;
+      const raw = await env.PAYMENT_EVENTS.get(key);
+      if (!raw) return reply({ error: "Job not found" }, 404, origin);
+      let job;
+      try { job = JSON.parse(raw); } catch { return reply({ error: "Invalid job record" }, 500, origin); }
+      if (job.status !== "completed") {
+        job.status = "completed";
+        job.completedAt = new Date().toISOString();
+        await env.PAYMENT_EVENTS.put(key, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 365 });
+      }
+      return reply({ ok: true, alreadyCompleted: job.status === "completed" }, 200, origin);
+    }
+
     if (url.pathname === "/api/yookassa/webhook" && request.method === "POST") {
       if (!env.DISCORD_WEBHOOK_URL || !env.PAYMENT_EVENTS) {
         return reply({ error: "Уведомления не настроены" }, 503, origin);
@@ -248,10 +290,10 @@ export default {
       }
 
       const metadata = payment.metadata || {};
-      const playerName = String(metadata.player_name || "").slice(0, 32);
+      const playerName = String(metadata.player_name || "").slice(0, 16);
       const productId = String(metadata.product_id || "");
       const productName = String(metadata.product_name || "Товар").slice(0, 100);
-      if (!playerName || !productId) {
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(playerName) || !productId) {
         return reply({ error: "В платеже отсутствуют данные заказа" }, 400, origin);
       }
 
@@ -260,7 +302,7 @@ export default {
         return reply({ error: "Не удалось загрузить изображение товара" }, 502, origin);
       }
       const product = products.find((item) => item && item.id === productId);
-      const amount = String(payment.amount?.value || "");
+      if (!product || !Number.isSafeInteger(Number(product.price)) || Number(payment.amount?.value) !== Number(product.price)) {\n        return reply({ error: "Сумма или товар платежа не совпадает с каталогом" }, 400, origin);\n      }\n      const orderId = String(metadata.order_id || paymentId);\n      if (!/^[a-f0-9-]{36}$/i.test(orderId)) return reply({ error: "Некорректный ID заказа" }, 400, origin);\n      const commands = Array.isArray(product.commands) ? product.commands : [];\n      if (commands.length) {\n        const jobKey = "minecraft-job-" + orderId;\n        if (!await env.PAYMENT_EVENTS.get(jobKey)) {\n          await env.PAYMENT_EVENTS.put(jobKey, JSON.stringify({ id: orderId, paymentId, playerName, productId, productName: String(product.name || "Товар").slice(0, 100), commands, status: "pending", createdAt: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 365 });\n        }\n      }\n      const amount = String(payment.amount?.value || "");
       const currency = String(payment.amount?.currency || "RUB");
       const icon = String(product?.icon || "");
       let imageUrl = "";
@@ -282,7 +324,7 @@ export default {
         description: "Никнейм: " + playerName,
         fields: [
           { name: "Сумма", value: amount + " " + currency, inline: true },
-          { name: "Заказ", value: String(metadata.order_id || paymentId).slice(0, 100), inline: true }
+          { name: "Заказ", value: orderId.slice(0, 100), inline: true }
         ],
         ...(imageUrl ? { image: { url: imageUrl } } : {})
       };
