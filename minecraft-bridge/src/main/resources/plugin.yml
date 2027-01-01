@@ -1,0 +1,5 @@
+name: DooDosBridge
+version: 1.0.0
+main: online.doodos.bridge.DooDosBridge
+api-version: '1.21'
+description: Secure payment-to-Minecraft command bridge for DooDos
