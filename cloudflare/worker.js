@@ -141,7 +141,9 @@ function validateProducts(value) {
     ids.add(id);
     const commands = item.commands === undefined ? [] : item.commands;
     if (!Array.isArray(commands) || commands.length > 10 || commands.some((command) => typeof command !== "string" || !command.trim() || command.trim().length > 200 || command.includes("\n") || command.includes("\r"))) return null;
-    result.push({ id, name, description, price: Math.round(price), icon: icon || "🛍️", commands: commands.map((command) => command.trim()) });
+    const condition = item.condition === undefined ? "none" : String(item.condition);
+    if (!["none", "lifestealz_eliminated", "gravybam_banned"].includes(condition)) return null;
+    result.push({ id, name, description, price: Math.round(price), icon: icon || "🛍️", commands: commands.map((command) => command.trim()), condition });
   }
   return result;
 }
@@ -225,7 +227,7 @@ export default {
           let job;
           try { job = JSON.parse(raw); } catch { continue; }
           if (job.status === "pending") {
-            return reply({ job: { id: job.id, playerName: job.playerName, commands: job.commands } }, 200, origin);
+            return reply({ job: { id: job.id, playerName: job.playerName, commands: job.commands, condition: job.condition || "none" } }, 200, origin);
           }
         }
         if (!listed.list_complete && listed.cursor) cursor = listed.cursor;
@@ -249,12 +251,14 @@ export default {
       if (!raw) return reply({ error: "Job not found" }, 404, origin);
       let job;
       try { job = JSON.parse(raw); } catch { return reply({ error: "Invalid job record" }, 500, origin); }
-      if (job.status !== "completed") {
-        job.status = "completed";
+      const requestedStatus = body.status === "rejected" ? "rejected" : "completed";
+      if (job.status !== "completed" && job.status !== "rejected") {
+        job.status = requestedStatus;
         job.completedAt = new Date().toISOString();
+        if (requestedStatus === "rejected") job.failureReason = String(body.reason || "Eligibility check failed").slice(0, 300);
         await env.PAYMENT_EVENTS.put(key, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 365 });
       }
-      return reply({ ok: true, alreadyCompleted: job.status === "completed" }, 200, origin);
+      return reply({ ok: true, status: job.status }, 200, origin);
     }
 
     if (url.pathname === "/api/yookassa/webhook" && request.method === "POST") {
@@ -318,7 +322,7 @@ export default {
       if (commands.length) {
         const jobKey = "minecraft-job-" + orderId;
         if (!await env.PAYMENT_EVENTS.get(jobKey)) {
-          await env.PAYMENT_EVENTS.put(jobKey, JSON.stringify({ id: orderId, paymentId, playerName, productId, productName: String(product.name || "Товар").slice(0, 100), commands, status: "pending", createdAt: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 365 });
+          await env.PAYMENT_EVENTS.put(jobKey, JSON.stringify({ id: orderId, paymentId, playerName, productId, productName: String(product.name || "Товар").slice(0, 100), commands, condition: product.condition || "none", status: "pending", createdAt: new Date().toISOString() }), { expirationTtl: 60 * 60 * 24 * 365 });
         }
       }
       const amount = String(payment.amount?.value || "");
