@@ -1,0 +1,26 @@
+name: Build DooDos Minecraft Bridge
+on:
+  push:
+    paths:
+      - "minecraft-bridge/**"
+      - ".github/workflows/build-minecraft-bridge.yml"
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build plugin
+        working-directory: minecraft-bridge
+        run: mvn --batch-mode clean package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DooDosBridge
+          path: minecraft-bridge/target/doodos-bridge-1.0.0.jar
+          if-no-files-found: error
+          retention-days: 30
