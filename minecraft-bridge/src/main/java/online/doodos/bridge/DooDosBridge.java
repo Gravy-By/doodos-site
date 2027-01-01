@@ -33,8 +33,14 @@ public final class DooDosBridge extends JavaPlugin {
         saveDefaultConfig();
         api = getConfig().getString("api-url", "").replaceAll("/+$", "");
         secret = getConfig().getString("bridge-secret", "");
-        if (api.isBlank() || secret.isBlank() || secret.startsWith("PUT_")) {
-            getLogger().severe("Set api-url and bridge-secret in plugins/DooDosBridge/config.yml. Bridge disabled.");
+        boolean apiMissing = api.isBlank();
+        boolean secretMissing = secret.isBlank();
+        boolean secretPlaceholder = secret.startsWith("PUT_");
+        getLogger().info("Config check: api-url present=" + !apiMissing
+                + ", bridge-secret present=" + !secretMissing
+                + ", bridge-secret is placeholder=" + secretPlaceholder);
+        if (apiMissing || secretMissing || secretPlaceholder) {
+            getLogger().severe("Invalid bridge config. Check plugins/DooDosBridge/config.yml; secret value is never logged.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
